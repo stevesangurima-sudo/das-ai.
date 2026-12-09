@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAS AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#17243a}
+header{background:#142b4b;color:white;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;letter-spacing:1px}
+main{max-width:850px;margin:35px auto;padding:20px}
+.card{background:white;border:1px solid #e4e8ef;border-radius:15px;padding:25px;margin-bottom:20px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#193c68;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input,textarea{width:100%;padding:13px;border:1px solid #dce2eb;border-radius:9px;margin:8px 0 15px;font:inherit}
+textarea{resize:vertical;min-height:65px}
+#app{display:none}
+#messages{max-height:350px;overflow:auto;margin:15px 0}
+.msg{padding:12px;border-radius:10px;background:#eef3fa;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#e0ebfa}
+.small{color:#69778b;font-size:13px}
+</style>
+</head>
+
+<body>
+<header>
+  <h2>DAS AI</h2>
+  <span id="status">Espacio personal</span>
+</header>
+
+<main>
+  <section class="card" id="login">
+    <h1>Bienvenido a DAS AI</h1>
+    <p>Tu asistente personal, tu cuenta y tu espacio privado.</p>
+    <button id="loginBtn">Continuar con Google</button>
+    <p class="small" id="loginStatus">Inicia sesión para entrar a tu espacio.</p>
+  </section>
+
+  <section id="app">
+    <div class="card">
+      <h2 id="welcome">Mi asistente</h2>
+      <p class="small" id="email"></p>
+      <button id="logoutBtn">Cerrar sesión</button>
+    </div>
+
+    <div class="card">
+      <h3>Personaliza tu asistente</h3>
+      <label>Nombre del asistente</label>
+      <input id="assistantName" placeholder="Ej. Sol">
+      <button id="saveSettings">Guardar personalización</button>
+      <p class="small" id="settingsStatus"></p>
+    </div>
+
+    <div class="card">
+      <h3>Mi conversación</h3>
+      <div id="messages"></div>
+      <textarea id="messageInput" placeholder="Escribe un mensaje..."></textarea>
+      <button id="sendBtn">Guardar mensaje</button>
+      <p class="small">Tu historial se guarda en tu cuenta. La conexión con la inteligencia artificial se añadirá después.</p>
+    </div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
+  authDomain: "das-ai-d1482.firebaseapp.com",
+  projectId: "das-ai-d1482",
+  storageBucket: "das-ai-d1482.firebasestorage.app",
+  messagingSenderId: "692235084296",
+  appId: "1:692235084296:web:a1c806265fe483003927bd",
+  measurementId: "G-3ETDD1KZ20"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const provider = new firebase.auth.GoogleAuthProvider();
+
+let currentUser = null;
+
+const loginStatus = document.getElementById("loginStatus");
+
+document.getElementById("loginBtn").onclick = async () => {
+  loginStatus.textContent = "Conectando con Google...";
+  try {
+    await auth.signInWithRedirect(provider);
+  } catch(error) {
+    loginStatus.textContent = "Error: " + error.message;
+  }
+};
+
+document.getElementById("logoutBtn").onclick = () => auth.signOut();
+
+auth.getRedirectResult().catch(error => {
+  loginStatus.textContent = "Error al iniciar sesión: " + error.message;
+});
+
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
+
+  document.getElementById("login").style.display =
+    user ? "none" : "block";
+
+  document.getElementById("app").style.display =
+    user ? "block" : "none";
+
+  if (!user) return;
+
+  document.getElementById("email").textContent = user.email || "";
+  document.getElementById("welcome").textContent =
+    "Hola, " + (user.displayName || "bienvenido");
+
+  try {
+    const profile = db.collection("users").doc(user.uid);
+    const data = await profile.get();
+
+    if (!data.exists) {
+      await profile.set({
+        name: user.displayName || "",
+        email: user.email || "",
+        assistantName: "DAS Assistant",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    const profileData = (await profile.get()).data();
+
+    document.getElementById("assistantName").value =
+      profileData.assistantName || "DAS Assistant";
+
+    await loadMessages();
+
+  } catch(error) {
+    alert("No se pudieron cargar tus datos: " + error.message);
+  }
+});
+
+document.getElementById("saveSettings").onclick = async () => {
+  if (!currentUser) return;
+
+  const name = document.getElementById("assistantName").value.trim();
+
+  if (!name) {
+    alert("Escribe un nombre para tu asistente.");
+    return;
+  }
+
+  try {
+    await db.collection("users").doc(currentUser.uid).set({
+      assistantName: name
+    }, {merge:true});
+
+    document.getElementById("settingsStatus").textContent =
+      "Personalización guardada correctamente.";
+
+  } catch(error) {
+    alert("No se pudo guardar: " + error.message);
+  }
+};
+
+document.getElementById("sendBtn").onclick = async () => {
+  if (!currentUser) return;
+
+  const field = document.getElementById("messageInput");
+  const message = field.value.trim();
+
+  if (!message) return;
+
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("messages")
+      .add({
+        text: message,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    field.value = "";
+    await loadMessages();
+
+  } catch(error) {
+    alert("No se pudo guardar el mensaje: " + error.message);
+  }
+};
+
+async function loadMessages() {
+  if (!currentUser) return;
+
+  const area = document.getElementById("messages");
+  area.innerHTML = "";
+
+  const result = await db.collection("users")
+    .doc(currentUser.uid)
+    .collection("messages")
+    .orderBy("createdAt", "asc")
+    .limit(100)
+    .get();
+
+  result.forEach(doc => {
+    const item = document.createElement("div");
+    item.className = "msg user";
+    item.textContent = doc.data().text;
+    area.appendChild(item);
+  });
+}
+</script>
+</body>
+</html>
