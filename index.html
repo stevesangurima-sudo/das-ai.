@@ -3,8 +3,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080e1d">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081426">
 <title>DAS AI</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -13,599 +13,502 @@
 
 <style>
 :root {
-  --bg:#080e1d;
-  --sidebar:#0b1427;
-  --panel:#111d34;
-  --panel2:#172744;
-  --blue:#347cff;
-  --cyan:#55d1ff;
-  --white:#f4f7ff;
-  --muted:#91a1bd;
-  --line:#ffffff13;
+  --bg:#081426;
+  --panel:#101f35;
+  --panel2:#142943;
+  --blue:#4388ff;
+  --cyan:#60c9ff;
+  --text:#f1f6ff;
+  --muted:#91a5c1;
+  --border:rgba(150,185,230,.13);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-button,input{font:inherit}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;min-height:100vh;
+}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-
-/* LOGIN */
-#login{
- min-height:100vh;display:grid;place-items:center;padding:20px;
- background:radial-gradient(ellipse at 50% 40%,#193e70,#0b1730 48%,#080e1d 85%);
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:22px;
+  background:radial-gradient(circle at 50% 25%,#173b68 0,#081426 60%);
 }
 .login-card{
- width:100%;max-width:410px;padding:35px 27px;text-align:center;
- background:#111d34ee;border:1px solid var(--line);border-radius:25px;
- box-shadow:0 25px 80px #0008;
+  width:100%;max-width:420px;background:#101f35;
+  border:1px solid var(--border);border-radius:25px;
+  padding:35px 26px;text-align:center;
+  box-shadow:0 25px 80px #0007;
 }
-.logo{font-size:38px;font-weight:900;letter-spacing:4px;
- background:linear-gradient(90deg,#fff,#57caff);color:transparent;background-clip:text}
+.logo{
+  width:70px;height:70px;border-radius:22px;
+  display:grid;place-items:center;margin:auto;
+  background:linear-gradient(135deg,#347aff,#55c8ff);
+  color:white;font-size:30px;font-weight:900;
+}
+.login-card h1{font-size:29px;margin:18px 0 7px}
 .login-card p{color:var(--muted);line-height:1.6}
 .google-btn{
- width:100%;padding:15px;border:0;border-radius:12px;
- background:#fff;color:#17233b;font-weight:bold;margin-top:20px
+  width:100%;padding:14px;border:0;border-radius:12px;
+  background:white;color:#17243a;font-weight:700;margin-top:20px;
 }
-#error{color:#ff9292;font-size:12px}
+#loginError{color:#ff9c9c;font-size:13px;margin-top:15px}
 
-/* APP */
-#app{display:flex;height:100dvh;overflow:hidden}
+#app{display:none;min-height:100vh}
 .sidebar{
- width:260px;flex-shrink:0;background:var(--sidebar);
- border-right:1px solid var(--line);padding:19px 14px;
- display:flex;flex-direction:column;z-index:10;
+  position:fixed;inset:0 auto 0 0;width:260px;
+  background:#0c1a2d;border-right:1px solid var(--border);
+  padding:20px 15px;display:flex;flex-direction:column;
+  z-index:5;overflow:auto;
 }
-.brand{display:flex;align-items:center;gap:11px;font-size:22px;
- font-weight:900;letter-spacing:2px;padding:4px 8px 25px}
+.brand{display:flex;align-items:center;gap:12px;padding:7px 9px 25px}
 .brand-icon{
- width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
- background:linear-gradient(135deg,#347cff,#55d1ff);
- box-shadow:0 0 22px #347cff55;font-size:21px
+  width:43px;height:43px;border-radius:14px;
+  background:linear-gradient(135deg,#347aff,#55c8ff);
+  display:grid;place-items:center;font-size:21px;font-weight:900;
 }
-.new-chat{
- width:100%;padding:13px;border:1px solid #438dff66;border-radius:12px;
- background:linear-gradient(110deg,#2455b9,#267bc0);color:white;font-weight:bold;
- transition:.2s
+.brand strong{font-size:19px;letter-spacing:1px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.side-label{
+  color:#7087a7;font-size:10px;letter-spacing:1.5px;
+  font-weight:800;padding:15px 11px 8px;
 }
-.new-chat:hover{filter:brightness(1.2);transform:translateY(-2px)}
-.label{font-size:10px;letter-spacing:1.5px;color:#71819e;font-weight:bold;padding:25px 10px 9px}
-.nav{
- display:flex;align-items:center;gap:13px;width:100%;padding:12px;
- border:0;border-radius:10px;background:transparent;color:#adbbd3;
- text-align:left;margin:2px 0;transition:.2s
+.nav-btn{
+  border:0;background:transparent;color:#aebed3;
+  padding:12px;border-radius:11px;text-align:left;
+  width:100%;display:flex;align-items:center;gap:12px;
+  margin:2px 0;font-size:13px;
 }
-.nav:hover,.nav.active{background:#1a2c4b;color:white}
-.nav span{width:22px;text-align:center;font-size:18px}
-.history{flex:1;overflow-y:auto}
+.nav-btn:hover,.nav-btn.active{background:#1a3454;color:white}
+.nav-btn.active{box-shadow:inset 3px 0 var(--blue)}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+#historyList{display:flex;flex-direction:column;gap:4px}
 .history-item{
- padding:11px;border-radius:9px;color:#aebbd2;font-size:13px;
- cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  background:transparent;border:0;color:#9eb0c8;
+  text-align:left;padding:9px 12px;border-radius:9px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12px;
 }
-.history-item:hover,.history-item.selected{background:#192b49;color:white}
-.profile{
- display:flex;align-items:center;gap:10px;padding:14px 5px 0;
- border-top:1px solid var(--line)
+.history-item:hover{background:#172c47;color:white}
+.user-box{
+  margin-top:auto;border-top:1px solid var(--border);
+  padding:16px 7px 4px;display:flex;align-items:center;gap:10px;
 }
 .avatar{
- width:37px;height:37px;border-radius:50%;display:grid;place-items:center;
- background:linear-gradient(135deg,#347cff,#55d1ff);font-weight:bold
+  width:35px;height:35px;border-radius:50%;
+  background:#254c7d;display:grid;place-items:center;
+  font-weight:bold;overflow:hidden;flex-shrink:0;
 }
-.profile-info{flex:1;min-width:0}
-.profile-info strong{font-size:13px}
-.profile-info small{display:block;color:var(--muted);margin-top:4px}
-.logout{border:0;background:none;color:#aebbd2;font-size:19px}
-
-/* MAIN */
-.main{flex:1;min-width:0;display:flex;flex-direction:column;
- background:radial-gradient(ellipse at 50% 0%,#19375a40,transparent 60%),var(--bg)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{min-width:0;flex:1}
+.user-info strong{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis}
+.user-info small{font-size:10px;color:var(--muted)}
+.logout{
+  border:0;background:transparent;color:#91a5c1;
+  padding:8px;font-size:17px;
+}
+.main{margin-left:260px;min-height:100vh}
 .topbar{
- height:65px;flex-shrink:0;display:flex;align-items:center;
- justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line)
+  height:68px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;background:#0a182a;
+  position:sticky;top:0;z-index:3;
 }
-.top-title{font-size:14px;font-weight:bold}
-.status{font-size:11px;color:#70d9a5}
-.menu-toggle{display:none;background:none;border:0;color:white;font-size:24px}
-.content{
- flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
- align-items:center;padding:25px 18px
+.topbar-title{font-size:14px;font-weight:700}
+.online{font-size:11px;color:#70dfb1}
+.online:before{content:"";display:inline-block;width:7px;height:7px;
+background:#52d69b;border-radius:50%;margin-right:7px}
+#mobileMenu{display:none;background:transparent;border:0;color:white;font-size:22px}
+.content{max-width:1050px;margin:auto;padding:30px 28px 110px}
+.page{display:none}
+.page.active{display:block}
+.welcome{
+  text-align:center;padding:38px 15px 25px;
 }
-
-/* ROBOT */
-.welcome{width:100%;max-width:780px;text-align:center;margin:auto 0;padding:15px 0}
 .robot{
- width:180px;height:180px;margin:0 auto 20px;position:relative;
- animation:float 4s ease-in-out infinite;
- filter:drop-shadow(0 0 24px #3b91ff66)
+  width:112px;height:112px;border-radius:35px;
+  margin:0 auto 20px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#183e70,#10233e);
+  border:1px solid #3e80c8;
+  box-shadow:0 0 45px #247bff25;
+  font-size:58px;
 }
-.robot svg{width:100%;height:100%;overflow:visible}
-.robot-ring{
- position:absolute;inset:8px;border:1px solid #56baff44;
- border-radius:50%;animation:rotate 12s linear infinite
+.welcome h1{font-size:30px;margin:10px 0}
+.welcome p{color:var(--muted);font-size:14px}
+.gradient-text{
+  background:linear-gradient(90deg,#63a0ff,#6de0ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.robot-ring:before,.robot-ring:after{
- content:"";position:absolute;width:8px;height:8px;border-radius:50%;
- background:#67d8ff;box-shadow:0 0 13px #67d8ff
+.suggestions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;max-width:680px;margin:25px auto;
 }
-.robot-ring:before{top:20px;left:15px}
-.robot-ring:after{bottom:15px;right:15px}
-.welcome h1{font-size:clamp(27px,5vw,42px);margin:8px 0}
-.gradient{
- background:linear-gradient(90deg,#fff,#56c8ff,#8495ff);
- color:transparent;background-clip:text
-}
-.welcome p{color:var(--muted);line-height:1.7}
-.suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px}
 .suggestion{
- padding:12px 15px;border:1px solid var(--line);border-radius:12px;
- color:#d1def4;background:#14213b;font-size:13px;transition:.2s
+  border:1px solid var(--border);background:#10223a;
+  color:#dceaff;text-align:left;padding:17px;border-radius:15px;
+  line-height:1.5;font-size:13px;
 }
-.suggestion:hover{border-color:var(--blue);transform:translateY(-2px)}
-
-/* CHAT */
-.messages{width:100%;max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:17px}
-.message{
- max-width:85%;padding:14px 17px;border-radius:16px;
- line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere
+.suggestion:hover{border-color:#4388ff;background:#142d4d}
+.suggestion span{display:block;font-size:20px;margin-bottom:8px}
+.chat-area{max-width:780px;margin:20px auto}
+.message{display:flex;gap:11px;margin:20px 0;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.message-icon{
+  width:33px;height:33px;flex-shrink:0;border-radius:11px;
+  background:#1c3d66;display:grid;place-items:center;
 }
-.message.user{
- align-self:flex-end;background:linear-gradient(120deg,#2459bc,#277bc1);
- border-bottom-right-radius:4px
+.message.user .message-icon{background:#315f9c}
+.bubble{
+  max-width:85%;padding:13px 16px;border-radius:15px;
+  background:#142943;border:1px solid var(--border);
+  font-size:14px;line-height:1.65;white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-.message.assistant{
- align-self:flex-start;background:#14213b;border:1px solid var(--line);
- color:#d4def1;border-bottom-left-radius:4px
+.message.user .bubble{background:#1b477a}
+.bubble img{max-width:100%;border-radius:10px;margin-top:8px}
+.composer-wrap{
+  position:fixed;bottom:0;left:260px;right:0;
+  padding:15px 25px 18px;
+  background:linear-gradient(transparent,#081426 22%);
+  z-index:4;
 }
-.composer-area{width:100%;padding:13px 20px 20px;display:flex;justify-content:center}
-.composer-wrap{width:100%;max-width:800px}
-.composer{
- display:flex;align-items:center;gap:10px;padding:10px;
- border:1px solid #314668;background:#111d33;border-radius:17px;
- box-shadow:0 10px 35px #0003
+.composer{max-width:780px;margin:auto}
+.input-box{
+  display:flex;align-items:flex-end;gap:9px;
+  background:#12253e;border:1px solid #294767;
+  border-radius:18px;padding:10px;
+  box-shadow:0 10px 35px #0005;
 }
-.composer input{flex:1;min-width:0;padding:11px;border:0;outline:0;color:white;background:transparent}
-.composer input::placeholder{color:#7d8da9}
-.send{
- width:43px;height:43px;border:0;border-radius:12px;color:white;
- background:linear-gradient(135deg,#347cff,#35a9ed);font-size:19px
+#messageInput{
+  flex:1;min-width:0;max-height:130px;resize:none;
+  border:0;outline:0;background:transparent;color:white;
+  padding:10px;font-size:14px;
 }
-.send:disabled{opacity:.5;cursor:wait}
-.disclaimer{text-align:center;font-size:10px;color:#687994;margin-top:10px}
-
-/* OTHER VIEWS */
-.view-title{font-size:25px;margin:10px 0}
-.info-panel{
- width:100%;max-width:700px;background:var(--panel);
- border:1px solid var(--line);padding:22px;border-radius:16px;
- color:#cbd8ee;line-height:1.7
+.tool-btn{
+  border:0;background:transparent;color:#a9c0df;
+  padding:9px;border-radius:10px;font-size:19px;
 }
-.empty-history{color:var(--muted);padding:20px 10px;font-size:12px}
-
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@keyframes rotate{to{transform:rotate(360deg)}}
-
-@media(max-width:720px){
- .sidebar{position:fixed;top:0;bottom:0;left:-270px;transition:left .25s;
-  box-shadow:15px 0 40px #0008}
- .sidebar.open{left:0}
- .menu-toggle{display:block}
- .topbar{padding:0 14px}
- .content{padding:14px}
- .robot{width:150px;height:150px}
- .composer-area{padding:10px}
- .message{max-width:94%}
+.tool-btn:hover{background:#254465}
+.send-btn{
+  border:0;border-radius:12px;width:42px;height:42px;
+  color:white;background:linear-gradient(135deg,#347aff,#49a9ff);
+  font-size:18px;
+}
+.composer-note{text-align:center;color:#7186a3;font-size:10px;margin-top:9px}
+#photoPreview{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.preview-item{position:relative}
+.preview-item img{width:65px;height:65px;object-fit:cover;border-radius:10px}
+.preview-item button{
+  position:absolute;right:-5px;top:-5px;border:0;
+  border-radius:50%;background:#e35d68;color:white;
+}
+.section-heading{margin:15px 0 24px}
+.section-heading h1{font-size:25px;margin-bottom:7px}
+.section-heading p{color:var(--muted);font-size:13px}
+.panel{
+  background:#102139;border:1px solid var(--border);
+  border-radius:17px;padding:20px;margin-bottom:15px;
+}
+.panel h3{margin:0 0 8px;font-size:16px}
+.panel p{color:var(--muted);font-size:13px;line-height:1.6}
+.field{
+  width:100%;padding:12px;border:1px solid #2b4667;
+  border-radius:10px;background:#0b1b30;color:white;
+  outline:none;margin:7px 0 13px;
+}
+.primary{
+  border:0;background:#347aff;color:white;
+  border-radius:10px;padding:11px 16px;font-weight:700;
+}
+.secondary{
+  border:1px solid #365575;background:#172c47;
+  color:#dceaff;border-radius:10px;padding:10px 14px;
+}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tool-card{
+  background:#102139;border:1px solid var(--border);
+  border-radius:16px;padding:20px;
+}
+.tool-card .big{font-size:30px}
+.tool-card h3{margin:12px 0 5px}
+.tool-card p{color:var(--muted);font-size:12px;line-height:1.6}
+.status-tag{
+  display:inline-block;font-size:10px;padding:5px 8px;
+  border-radius:20px;background:#263c56;color:#b8d5ff;
+}
+.empty{color:var(--muted);font-size:12px;padding:10px}
+#toast{
+  position:fixed;bottom:105px;left:50%;transform:translateX(-50%);
+  background:#1b3452;border:1px solid #41658b;
+  padding:11px 17px;border-radius:12px;font-size:12px;
+  z-index:20;display:none;max-width:90%;text-align:center;
+}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%);transition:.25s;width:275px}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  #mobileMenu{display:block}
+  .topbar{padding:0 16px}
+  .content{padding:20px 15px 115px}
+  .composer-wrap{left:0;padding:12px 12px 15px}
+  .welcome{padding-top:25px}
+  .welcome h1{font-size:25px}
+  .suggestions,.tool-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
 
-<section id="login">
- <div class="login-card">
-  <div class="logo">DAS AI</div>
-  <p>Tu espacio personal de inteligencia artificial.</p>
-  <p>Inicia sesión para continuar.</p>
-  <button class="google-btn" onclick="loginGoogle()">🌐 Continuar con Google</button>
-  <p id="error"></p>
- </div>
+<section id="loginScreen">
+  <div class="login-card">
+    <div class="logo">D</div>
+    <h1>DAS <span class="gradient-text">AI</span></h1>
+    <p>Tu espacio personal de inteligencia artificial.<br>Inicia sesión para comenzar.</p>
+    <button class="google-btn" id="googleLogin">🌐 Continuar con Google</button>
+    <div id="loginError"></div>
+  </div>
 </section>
 
-<div id="app" class="hidden">
-
- <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-icon">✦</div>DAS AI</div>
-
-  <button class="new-chat" onclick="newChat()">＋ Nueva conversación</button>
-
-  <div class="label">MENÚ PRINCIPAL</div>
-
-  <button class="nav active" data-view="home" onclick="showHome()">
-   <span>⌂</span> Inicio
-  </button>
-  <button class="nav" data-view="history" onclick="showHistory()">
-   <span>◷</span> Historial
-  </button>
-  <button class="nav" data-view="personal" onclick="showPersonal()">
-   <span>◎</span> Personalizar IA
-  </button>
-  <button class="nav" data-view="info" onclick="showInfo()">
-   <span>ⓘ</span> Información
-  </button>
-
-  <div class="label">CONVERSACIONES</div>
-  <div class="history" id="historyList">
-   <div class="empty-history">Cargando conversaciones...</div>
-  </div>
-
-  <div class="profile">
-   <div class="avatar" id="userAvatar">D</div>
-   <div class="profile-info">
-    <strong id="userName">Usuario</strong>
-    <small>Cuenta personal</small>
-   </div>
-   <button class="logout" onclick="logout()" title="Cerrar sesión">⇥</button>
-  </div>
- </aside>
-
- <main class="main">
-  <header class="topbar">
-   <div style="display:flex;align-items:center;gap:12px">
-    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
-    <div class="top-title" id="topTitle">Inicio</div>
-   </div>
-   <div class="status">● Cuenta conectada</div>
-  </header>
-
-  <section class="content" id="content">
-
-   <div class="welcome" id="welcome">
-    <div class="robot">
-     <div class="robot-ring"></div>
-     <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-       <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#85e3ff"/>
-        <stop offset=".48" stop-color="#3985ff"/>
-        <stop offset="1" stop-color="#173574"/>
-       </linearGradient>
-       <linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2b4779"/>
-        <stop offset="1" stop-color="#101d3b"/>
-       </linearGradient>
-      </defs>
-      <path d="M100 22V38" stroke="#80dcff" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="100" cy="16" r="8" fill="#68d6ff"/>
-      <rect x="37" y="39" width="126" height="108" rx="35"
-       fill="url(#robotBody)" stroke="#9ae8ff" stroke-width="3"/>
-      <rect x="49" y="51" width="102" height="83" rx="26"
-       fill="url(#robotFace)" stroke="#6acbff" stroke-width="2"/>
-      <ellipse cx="79" cy="86" rx="9" ry="13" fill="#7ce2ff"/>
-      <ellipse cx="121" cy="86" rx="9" ry="13" fill="#7ce2ff"/>
-      <path d="M81 108Q100 123 119 108" fill="none"
-       stroke="#7ce2ff" stroke-width="4" stroke-linecap="round"/>
-      <path d="M37 85H23M163 85H177" stroke="#83dfff"
-       stroke-width="7" stroke-linecap="round"/>
-      <rect x="69" y="145" width="62" height="25" rx="12"
-       fill="#2455a9" stroke="#70d8ff" stroke-width="2"/>
-      <circle cx="100" cy="157" r="5" fill="#85e8ff"/>
-      <path d="M83 170V180M117 170V180" stroke="#70caff"
-       stroke-width="7" stroke-linecap="round"/>
-     </svg>
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">D</div>
+      <div><strong>DAS AI</strong><small>PERSONAL ASSISTANT</small></div>
     </div>
 
-    <h1>Hola, bienvenido a <span class="gradient">DAS AI</span></h1>
-    <p>Tu asistente personal está listo para acompañarte.<br>
-       ¿Qué te gustaría hacer hoy?</p>
+    <div class="side-label">PRINCIPAL</div>
+    <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Inicio</button>
+    <button class="nav-btn" data-page="chat"><span class="nav-icon">▤</span>Nuevo chat</button>
+    <button class="nav-btn" data-page="history"><span class="nav-icon">◷</span>Historial</button>
 
-    <div class="suggestions">
-     <button class="suggestion" onclick="suggest('Ayúdame con mis estudios')">📚 Ayúdame a estudiar</button>
-     <button class="suggestion" onclick="suggest('Quiero aprender algo nuevo')">💡 Aprender algo</button>
-     <button class="suggestion" onclick="suggest('Ayúdame a crear un proyecto')">🚀 Crear un proyecto</button>
+    <div class="side-label">HERRAMIENTAS</div>
+    <button class="nav-btn" data-page="photos"><span class="nav-icon">▧</span>Fotografías</button>
+    <button class="nav-btn" data-page="images"><span class="nav-icon">✧</span>Crear imágenes</button>
+    <button class="nav-btn" data-page="personalize"><span class="nav-icon">⚙</span>Personalizar</button>
+
+    <div class="side-label">CONECTAR</div>
+    <button class="nav-btn" data-page="whatsapp"><span class="nav-icon">◉</span>WhatsApp</button>
+    <button class="nav-btn" data-page="tiktok"><span class="nav-icon">♪</span>TikTok</button>
+
+    <div class="side-label">CONVERSACIONES</div>
+    <div id="historyList"><div class="empty">Tus chats aparecerán aquí.</div></div>
+
+    <div class="user-box">
+      <div class="avatar" id="avatar">D</div>
+      <div class="user-info"><strong id="userName">Usuario</strong><small>Cuenta personal</small></div>
+      <button class="logout" id="logoutBtn" title="Cerrar sesión">↪</button>
     </div>
-   </div>
+  </aside>
 
-   <div class="messages hidden" id="messages"></div>
-   <div class="hidden" id="otherView"></div>
-  </section>
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="mobileMenu">☰</button>
+        <div class="topbar-title" id="pageTitle">Inicio</div>
+      </div>
+      <div class="online">Servidor DAS AI</div>
+    </header>
 
-  <footer class="composer-area">
-   <div class="composer-wrap">
+    <div class="content">
+      <section class="page active" id="page-home">
+        <div class="welcome">
+          <div class="robot">🤖</div>
+          <h1>Hola, <span class="gradient-text" id="welcomeName">¿qué hacemos?</span></h1>
+          <p>Soy DAS AI. Estoy aquí para ayudarte a pensar, aprender y crear.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Explícame un tema difícil de forma sencilla."><span>✦</span>Aprender algo nuevo</button>
+            <button class="suggestion" data-prompt="Ayúdame a organizar mis tareas y actividades."><span>▤</span>Organizar mis tareas</button>
+            <button class="suggestion" data-prompt="Dame ideas creativas para un proyecto."><span>✧</span>Crear nuevas ideas</button>
+            <button class="suggestion" data-prompt="Ayúdame a resolver un problema paso a paso."><span>⌘</span>Resolver un problema</button>
+          </div>
+          <button class="primary" id="startChat">＋ Empezar un chat</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-chat">
+        <div class="section-heading">
+          <h1>Conversación</h1>
+          <p>Habla con DAS AI. Puedes escribir o adjuntar fotografías.</p>
+        </div>
+        <div class="chat-area" id="chatMessages"></div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="section-heading"><h1>Historial</h1><p>Tus conversaciones guardadas en tu cuenta.</p></div>
+        <div class="panel" id="fullHistory"><p>Cargando conversaciones...</p></div>
+      </section>
+
+      <section class="page" id="page-photos">
+        <div class="section-heading"><h1>Fotografías</h1><p>Adjunta una imagen en el chat para pedirle a DAS AI que la analice.</p></div>
+        <div class="panel">
+          <h3>📷 Analizar una fotografía</h3>
+          <p>Puedes seleccionar una imagen de tu dispositivo o tomar una fotografía con la cámara. Después, escribe qué quieres saber y envíala en el chat.</p>
+          <button class="primary" id="photoStart">Seleccionar fotografía</button>
+          <button class="secondary" id="cameraStart">Abrir cámara</button>
+        </div>
+        <div class="panel"><p>Las imágenes seleccionadas se envían para su análisis, pero esta versión no las almacena permanentemente en tu historial.</p></div>
+      </section>
+
+      <section class="page" id="page-images">
+        <div class="section-heading"><h1>Crear imágenes</h1><p>Tu espacio creativo.</p></div>
+        <div class="panel">
+          <div style="font-size:35px">✧</div>
+          <h3>Generación de imágenes</h3>
+          <span class="status-tag">Próximamente</span>
+          <p>La conexión de generación de imágenes requiere un servicio con disponibilidad y coste que debemos revisar antes de activarlo. No se realizarán cobros automáticamente.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-personalize">
+        <div class="section-heading"><h1>Personalizar DAS AI</h1><p>Configura cómo quieres que se comporte tu asistente.</p></div>
+        <div class="panel">
+          <h3>Nombre del asistente</h3>
+          <input class="field" id="assistantName" maxlength="30" placeholder="DAS AI">
+          <h3>Idioma</h3>
+          <select class="field" id="assistantLanguage">
+            <option value="Español">Español</option>
+            <option value="English">English</option>
+            <option value="Português">Português</option>
+          </select>
+          <h3>Estilo de respuesta</h3>
+          <select class="field" id="assistantStyle">
+            <option value="Claro y amigable">Claro y amigable</option>
+            <option value="Breve y directo">Breve y directo</option>
+            <option value="Detallado y explicativo">Detallado y explicativo</option>
+            <option value="Creativo">Creativo</option>
+          </select>
+          <button class="primary" id="saveSettings">Guardar preferencias</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-whatsapp">
+        <div class="section-heading"><h1>WhatsApp</h1><p>Conexiones y herramientas.</p></div>
+        <div class="tool-grid">
+          <div class="tool-card"><div class="big">💬</div><h3>WhatsApp</h3><span class="status-tag">No conectado</span><p>La integración requiere la plataforma oficial de WhatsApp Business y sus permisos.</p></div>
+          <div class="tool-card"><div class="big">🔒</div><h3>Privacidad</h3><p>DAS AI nunca te pedirá la contraseña de tu cuenta de WhatsApp.</p></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-tiktok">
+        <div class="section-heading"><h1>TikTok</h1><p>Conexiones y herramientas.</p></div>
+        <div class="tool-grid">
+          <div class="tool-card"><div class="big">♪</div><h3>TikTok</h3><span class="status-tag">No conectado</span><p>Las funciones de integración requieren acceso autorizado a las herramientas oficiales de TikTok.</p></div>
+          <div class="tool-card"><div class="big">🔒</div><h3>Privacidad</h3><p>No compartas tu contraseña ni códigos de acceso. La conexión debe realizarse mediante autorización oficial.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="composer-wrap hidden" id="composerWrap">
     <div class="composer">
-     <input id="messageInput" placeholder="Escribe un mensaje a DAS AI..."
-      autocomplete="off">
-     <button class="send" id="sendButton" onclick="sendMessage()">➤</button>
+      <div id="photoPreview"></div>
+      <div class="input-box">
+        <button class="tool-btn" id="attachBtn" title="Adjuntar imagen">＋</button>
+        <textarea id="messageInput" rows="1" placeholder="Escribe un mensaje a DAS AI..."></textarea>
+        <button class="send-btn" id="sendBtn" title="Enviar">➤</button>
+      </div>
+      <div class="composer-note">DAS AI puede cometer errores. Comprueba la información importante.</div>
     </div>
-    <div class="disclaimer">DAS AI · Tu espacio personal</div>
-   </div>
-  </footer>
- </main>
+  </div>
 </div>
 
+<input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<div id="toast"></div>
+
 <script>
-// FIREBASE CONFIGURATION
 const firebaseConfig = {
- apiKey:"AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
- authDomain:"das-ai-d1482.firebaseapp.com",
- projectId:"das-ai-d1482",
- storageBucket:"das-ai-d1482.firebasestorage.app",
- messagingSenderId:"692235084296",
- appId:"1:692235084296:web:a1c806265fe483003927bd",
- measurementId:"G-3ETDD1KZ20"
+  apiKey: "AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
+  authDomain: "das-ai-d1482.firebaseapp.com",
+  projectId: "das-ai-d1482",
+  storageBucket: "das-ai-d1482.firebasestorage.app",
+  messagingSenderId: "692235084296",
+  appId: "1:692235084296:web:a1c806265fe483003927bd",
+  measurementId: "G-3ETDD1KZ20"
 };
 
+const DAS_API_URL = "https://das-ai-server.stevesangurima.workers.dev";
+
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.firestore();
-const provider=new firebase.auth.GoogleAuthProvider();
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-let user=null;
-let chatId=null;
-let chatListener=null;
-let messageListener=null;
-let sending=false;
+let currentUser = null;
+let currentChatId = null;
+let selectedImages = [];
+let userSettings = {
+  assistantName: "DAS AI",
+  language: "Español",
+  style: "Claro y amigable"
+};
 
-const $=id=>document.getElementById(id);
-const userRef=()=>db.collection("users").doc(user.uid);
-const chatsRef=()=>userRef().collection("chats");
-const messagesRef=()=>chatsRef().doc(chatId).collection("messages");
+const $ = id => document.getElementById(id);
 
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-.catch(console.error);
-
-function loginGoogle(){
- $("error").textContent="";
- auth.signInWithPopup(provider).catch(e=>{
-  $("error").textContent=authError(e);
- });
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.style.display = "block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.style.display = "none", 3500);
 }
 
-function authError(e){
- const errors={
-  "auth/popup-blocked":"El navegador bloqueó la ventana de Google.",
-  "auth/popup-closed-by-user":"Se cerró la ventana antes de terminar.",
-  "auth/unauthorized-domain":"Este dominio no está autorizado en Firebase.",
-  "auth/network-request-failed":"Comprueba tu conexión a internet."
- };
- return errors[e.code]||"No se pudo iniciar sesión: "+e.message;
-}
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const page = $("page-" + name);
+  if (page) page.classList.add("active");
 
-function logout(){
- auth.signOut().catch(console.error);
-}
-
-auth.onAuthStateChanged(async current=>{
- user=current;
-
- if(!current){
-  cleanup();
-  $("app").classList.add("hidden");
-  $("login").classList.remove("hidden");
-  return;
- }
-
- $("login").classList.add("hidden");
- $("app").classList.remove("hidden");
-
- $("userName").textContent=current.displayName||"Usuario";
- $("userAvatar").textContent=(current.displayName||"U").charAt(0).toUpperCase();
-
- try{
-  await userRef().set({
-   name:current.displayName||"Usuario",
-   email:current.email||"",
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
-
-  listenChats();
-  newChat();
- }catch(e){
-  console.error(e);
-  alert("No se pudo conectar con la base de datos. Revisa las reglas de Firestore.");
- }
-});
-
-function cleanup(){
- if(chatListener)chatListener();
- if(messageListener)messageListener();
- chatListener=null;
- messageListener=null;
-}
-
-function listenChats(){
- if(chatListener)chatListener();
-
- chatListener=chatsRef().orderBy("updatedAt","desc").onSnapshot(snapshot=>{
-  const list=$("historyList");
-  list.replaceChildren();
-
-  if(snapshot.empty){
-   const empty=document.createElement("div");
-   empty.className="empty-history";
-   empty.textContent="Aún no hay conversaciones.";
-   list.appendChild(empty);
-   return;
-  }
-
-  snapshot.forEach(doc=>{
-   const item=document.createElement("div");
-   item.className="history-item"+(doc.id===chatId?" selected":"");
-   item.textContent="◦ "+(doc.data().title||"Nueva conversación");
-   item.onclick=()=>openChat(doc.id);
-   list.appendChild(item);
-  });
- },e=>console.error("Historial:",e));
-}
-
-function setView(title,view){
- $("topTitle").textContent=title;
- $("welcome").classList.toggle("hidden",view!=="home");
- $("messages").classList.toggle("hidden",view!=="chat");
- $("otherView").classList.toggle("hidden",view!=="other");
-
- document.querySelectorAll(".nav").forEach(button=>{
-  button.classList.toggle("active",button.dataset.view===view);
- });
-}
-
-function newChat(){
- if(messageListener)messageListener();
- messageListener=null;
- chatId=null;
- $("messages").replaceChildren();
- $("messageInput").value="";
- setView("Inicio","home");
- closeMenu();
- renderHistorySelection();
-}
-
-function renderHistorySelection(){
- document.querySelectorAll(".history-item").forEach(item=>{
-  item.classList.remove("selected");
- });
-}
-
-function openChat(id){
- chatId=id;
- $("messages").replaceChildren();
- setView("Conversación","chat");
-
- if(messageListener)messageListener();
-
- messageListener=messagesRef().orderBy("createdAt","asc").onSnapshot(snapshot=>{
-  const box=$("messages");
-  box.replaceChildren();
-
-  snapshot.forEach(doc=>{
-   const data=doc.data();
-   addMessage(data.text,data.role,false);
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === name);
   });
 
-  box.scrollTop=box.scrollHeight;
-  renderHistorySelection();
- },e=>console.error("Mensajes:",e));
+  const titles = {
+    home:"Inicio",chat:"Nuevo chat",history:"Historial",
+    photos:"Fotografías",images:"Crear imágenes",
+    personalize:"Personalizar",whatsapp:"WhatsApp",tiktok:"TikTok"
+  };
 
- closeMenu();
+  $("pageTitle").textContent = titles[name] || "DAS AI";
+  $("composerWrap").classList.toggle("hidden", name !== "chat");
+  $("sidebar").classList.remove("open");
 }
 
-async function sendMessage(){
- if(!user||sending)return;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
 
- const input=$("messageInput");
- const text=input.value.trim();
- if(!text)return;
+function makeMessage(role, text, imageUrls = []) {
+  const row = document.createElement("div");
+  row.className = "message " + (role === "user" ? "user" : "assistant");
 
- sending=true;
- $("sendButton").disabled=true;
- input.value="";
+  const icon = document.createElement("div");
+  icon.className = "message-icon";
+  icon.textContent = role === "user" ? "●" : "🤖";
 
- try{
-  if(!chatId){
-   const doc=await chatsRef().add({
-    title:text.slice(0,45),
-    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-   chatId=doc.id;
-   setView("Conversación","chat");
-   openChat(chatId);
-  }
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
 
-  await messagesRef().add({
-   text,
-   role:"user",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  imageUrls.forEach(src => {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "Imagen adjunta";
+    bubble.appendChild(document.createElement("br"));
+    bubble.appendChild(img);
   });
 
-  await chatsRef().doc(chatId).update({
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-
-  await messagesRef().add({
-   text:"Tu mensaje quedó guardado. La conexión con el modelo de inteligencia artificial todavía está pendiente.",
-   role:"assistant",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-
- }catch(e){
-  console.error(e);
-  alert("No se pudo guardar el mensaje. Comprueba tu conexión e inténtalo de nuevo.");
-  input.value=text;
- }finally{
-  sending=false;
-  $("sendButton").disabled=false;
-  input.focus();
- }
+  row.append(icon, bubble);
+  $("chatMessages").appendChild(row);
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  return row;
 }
 
-function addMessage(text,role,scroll=true){
- const div=document.createElement("div");
- div.className="message "+(role==="user"?"user":"assistant");
- div.textContent=text;
- $("messages").appendChild(div);
- if(scroll)$("messages").scrollTop=$("messages").scrollHeight;
-}
+async function getChatRef() {
+  if (!currentUser) throw new Error("Inicia sesión nuevamente.");
 
-function suggest(text){
- $("messageInput").value=text;
- $("messageInput").focus();
-}
-
-function showHome(){
- newChat();
-}
-
-function showHistory(){
- setView("Historial","other");
- $("otherView").innerHTML="";
- const title=document.createElement("h2");
- title.className="view-title";
- title.textContent="Tus conversaciones";
- const info=document.createElement("div");
- info.className="info-panel";
- info.textContent="Selecciona una conversación en el menú lateral para continuar donde la dejaste.";
- $("otherView").append(title,info);
- closeMenu();
-}
-
-function showPersonal(){
- setView("Personalizar IA","other");
- $("otherView").innerHTML="";
- const title=document.createElement("h2");
- title.className="view-title";
- title.textContent="Personaliza tu asistente";
- const panel=document.createElement("div");
- panel.className="info-panel";
- panel.textContent="La personalización del nombre, la personalidad y la apariencia estará disponible en una próxima actualización.";
- $("otherView").append(title,panel);
- closeMenu();
-}
-
-function showInfo(){
- setView("Información","other");
- $("otherView").innerHTML="";
- const title=document.createElement("h2");
- title.className="view-title";
- title.textContent="Acerca de DAS AI";
- const panel=document.createElement("div");
- panel.className="info-panel";
- panel.textContent="DAS AI es tu espacio personal. Tus conversaciones se guardan en tu cuenta de Firebase. La conexión con el modelo de inteligencia artificial aún está pendiente.";
- $("otherView").append(title,panel);
- closeMenu();
-}
-
-function toggleMenu(){
- $("sidebar").classList.toggle("open");
-}
-
-function closeMenu(){
- $("sidebar").classList.remove("open");
-}
-
-$("messageInput").addEventListener("keydown",event=>{
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
-});
-</script>
-</body>
-</html>
+  if (!currentChatId) {
+    const ref = await db.collection("users")
+      .doc(cu
