@@ -2,215 +2,523 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAS AI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#17243a}
-header{background:#142b4b;color:white;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
-header h2{margin:0;letter-spacing:1px}
-main{max-width:850px;margin:35px auto;padding:20px}
-.card{background:white;border:1px solid #e4e8ef;border-radius:15px;padding:25px;margin-bottom:20px}
-button{border:0;border-radius:9px;padding:12px 18px;background:#193c68;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-input,textarea{width:100%;padding:13px;border:1px solid #dce2eb;border-radius:9px;margin:8px 0 15px;font:inherit}
-textarea{resize:vertical;min-height:65px}
-#app{display:none}
-#messages{max-height:350px;overflow:auto;margin:15px 0}
-.msg{padding:12px;border-radius:10px;background:#eef3fa;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{background:#e0ebfa}
-.small{color:#69778b;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAS AI</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: #f4f7ff;
+      min-height: 100vh;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 17px;
+      font-weight: bold;
+    }
+
+    .primary {
+      background: #527cff;
+      color: white;
+    }
+
+    .secondary {
+      background: #26344c;
+      color: white;
+    }
+
+    .hidden { display: none !important; }
+
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      text-align: center;
+      padding: 35px 25px;
+      background: #19263b;
+      border: 1px solid #34445e;
+      border-radius: 20px;
+    }
+
+    .logo {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #83a5ff;
+    }
+
+    .subtitle { color: #aebbd0; }
+
+    #loginError {
+      color: #ff9999;
+      font-size: 14px;
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+
+    #appScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 15px 20px;
+      background: #19263b;
+      border-bottom: 1px solid #34445e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header .logo { font-size: 24px; }
+
+    #userInfo {
+      color: #b9c6dc;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    main {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 22px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settings {
+      background: #19263b;
+      padding: 15px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .settings input, #messageInput {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #40516d;
+      background: #101827;
+      color: white;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .settings label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 13px;
+      color: #b9c6dc;
+    }
+
+    #messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px 0 20px;
+      flex: 1;
+    }
+
+    .message {
+      padding: 13px 15px;
+      border-radius: 13px;
+      max-width: 85%;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .mine {
+      background: #315bc1;
+      align-self: flex-end;
+    }
+
+    .system-message {
+      background: #26344c;
+      align-self: flex-start;
+    }
+
+    .composer {
+      display: flex;
+      gap: 9px;
+      padding: 12px 0;
+    }
+
+    #messageInput { flex: 1; min-width: 0; }
+
+    #status {
+      font-size: 12px;
+      color: #aebbd0;
+      min-height: 18px;
+      padding: 5px 0;
+    }
+
+    footer {
+      text-align: center;
+      color: #7889a5;
+      font-size: 12px;
+      padding: 15px;
+    }
+
+    @media (max-width: 480px) {
+      header { align-items: flex-start; }
+      header .logo { font-size: 20px; }
+      .message { max-width: 94%; }
+    }
+  </style>
 </head>
 
 <body>
-<header>
-  <h2>DAS AI</h2>
-  <span id="status">Espacio personal</span>
-</header>
 
-<main>
-  <section class="card" id="login">
-    <h1>Bienvenido a DAS AI</h1>
-    <p>Tu asistente personal, tu cuenta y tu espacio privado.</p>
-    <button id="loginBtn">Continuar con Google</button>
-    <p class="small" id="loginStatus">Inicia sesión para entrar a tu espacio.</p>
-  </section>
+  <section id="loginScreen">
+    <div class="login-card">
+      <div class="logo">DAS AI</div>
+      <h2>Tu espacio de inteligencia artificial</h2>
+      <p class="subtitle">
+        Inicia sesión para entrar a tu espacio personal.
+      </p>
 
-  <section id="app">
-    <div class="card">
-      <h2 id="welcome">Mi asistente</h2>
-      <p class="small" id="email"></p>
-      <button id="logoutBtn">Cerrar sesión</button>
-    </div>
+      <button id="googleButton" class="primary">
+        Continuar con Google
+      </button>
 
-    <div class="card">
-      <h3>Personaliza tu asistente</h3>
-      <label>Nombre del asistente</label>
-      <input id="assistantName" placeholder="Ej. Sol">
-      <button id="saveSettings">Guardar personalización</button>
-      <p class="small" id="settingsStatus"></p>
-    </div>
-
-    <div class="card">
-      <h3>Mi conversación</h3>
-      <div id="messages"></div>
-      <textarea id="messageInput" placeholder="Escribe un mensaje..."></textarea>
-      <button id="sendBtn">Guardar mensaje</button>
-      <p class="small">Tu historial se guarda en tu cuenta. La conexión con la inteligencia artificial se añadirá después.</p>
+      <p id="loginError" role="alert"></p>
+      <p class="subtitle" style="font-size:12px">
+        Tu espacio requiere una cuenta de Google.
+      </p>
     </div>
   </section>
-</main>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <section id="appScreen" class="hidden">
+    <header>
+      <div>
+        <div class="logo">DAS AI</div>
+        <div id="userInfo"></div>
+      </div>
+      <button id="logoutButton" class="secondary">
+        Cerrar sesión
+      </button>
+    </header>
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
-  authDomain: "das-ai-d1482.firebaseapp.com",
-  projectId: "das-ai-d1482",
-  storageBucket: "das-ai-d1482.firebasestorage.app",
-  messagingSenderId: "692235084296",
-  appId: "1:692235084296:web:a1c806265fe483003927bd",
-  measurementId: "G-3ETDD1KZ20"
-};
+    <main>
+      <section class="settings">
+        <label for="assistantName">Nombre de tu asistente</label>
+        <input
+          id="assistantName"
+          maxlength="30"
+          placeholder="Por ejemplo: Sol"
+        >
+        <button id="saveNameButton" class="secondary"
+          style="margin-top:10px">
+          Guardar nombre
+        </button>
+      </section>
 
-firebase.initializeApp(firebaseConfig);
+      <h2 id="welcomeTitle">Tu conversación</h2>
 
-const auth = firebase.auth();
-const db = firebase.firestore();
-const provider = new firebase.auth.GoogleAuthProvider();
+      <div id="messages">
+        <div class="message system-message">
+          ¡Bienvenido a DAS AI! Tu espacio personal está listo.
+        </div>
+      </div>
 
-let currentUser = null;
+      <div id="status" aria-live="polite"></div>
 
-const loginStatus = document.getElementById("loginStatus");
+      <form id="chatForm" class="composer">
+        <input
+          id="messageInput"
+          placeholder="Escribe un mensaje..."
+          maxlength="4000"
+          autocomplete="off"
+          required
+        >
+        <button class="primary" type="submit">Enviar</button>
+      </form>
 
-document.getElementById("loginBtn").onclick = async () => {
-  loginStatus.textContent = "Conectando con Google...";
-  try {
-    await auth.signInWithRedirect(provider);
-  } catch(error) {
-    loginStatus.textContent = "Error: " + error.message;
-  }
-};
+      <p class="subtitle" style="font-size:12px">
+        Esta versión guarda tus mensajes, pero todavía no genera
+        respuestas automáticas de IA.
+      </p>
+    </main>
 
-document.getElementById("logoutBtn").onclick = () => auth.signOut();
+    <footer>DAS AI · Tu espacio personal</footer>
+  </section>
 
-auth.getRedirectResult().catch(error => {
-  loginStatus.textContent = "Error al iniciar sesión: " + error.message;
-});
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-auth.onAuthStateChanged(async user => {
-  currentUser = user;
+  <script>
+    // CONFIGURACIÓN DE TU PROYECTO FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
+      authDomain: "das-ai-d1482.firebaseapp.com",
+      projectId: "das-ai-d1482",
+      storageBucket: "das-ai-d1482.firebasestorage.app",
+      messagingSenderId: "692235084296",
+      appId: "1:692235084296:web:a1c806265fe483003927bd",
+      measurementId: "G-3ETDD1KZ20"
+    };
 
-  document.getElementById("login").style.display =
-    user ? "none" : "block";
+    // INICIALIZACIÓN
+    firebase.initializeApp(firebaseConfig);
 
-  document.getElementById("app").style.display =
-    user ? "block" : "none";
+    const auth = firebase.auth();
+    const db = firebase.firestore();
 
-  if (!user) return;
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({
+      prompt: "select_account"
+    });
 
-  document.getElementById("email").textContent = user.email || "";
-  document.getElementById("welcome").textContent =
-    "Hola, " + (user.displayName || "bienvenido");
+    const loginScreen = document.getElementById("loginScreen");
+    const appScreen = document.getElementById("appScreen");
+    const googleButton = document.getElementById("googleButton");
+    const loginError = document.getElementById("loginError");
+    const userInfo = document.getElementById("userInfo");
+    const messages = document.getElementById("messages");
+    const messageInput = document.getElementById("messageInput");
+    const assistantNameInput = document.getElementById("assistantName");
+    const status = document.getElementById("status");
 
-  try {
-    const profile = db.collection("users").doc(user.uid);
-    const data = await profile.get();
+    let currentUser = null;
+    let unsubscribeMessages = null;
 
-    if (!data.exists) {
-      await profile.set({
-        name: user.displayName || "",
-        email: user.email || "",
-        assistantName: "DAS Assistant",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+    function showError(error) {
+      const messages = {
+        "auth/unauthorized-domain":
+          "Este dominio no está autorizado en Firebase Authentication.",
+        "auth/popup-blocked":
+          "Chrome bloqueó la ventana. Permite las ventanas emergentes e inténtalo otra vez.",
+        "auth/popup-closed-by-user":
+          "Se cerró la ventana de inicio de sesión antes de terminar.",
+        "auth/operation-not-allowed":
+          "El acceso con Google no está habilitado en Firebase.",
+        "auth/network-request-failed":
+          "No se pudo conectar. Comprueba tu conexión a Internet.",
+        "auth/account-exists-with-different-credential":
+          "Esta cuenta ya está registrada con otro método de acceso."
+      };
+
+      return messages[error.code] ||
+        "No se pudo iniciar sesión. Código: " +
+        (error.code || "desconocido");
     }
 
-    const profileData = (await profile.get()).data();
+    // INICIO DE SESIÓN CON GOOGLE
+    googleButton.addEventListener("click", async () => {
+      loginError.textContent = "";
+      googleButton.disabled = true;
+      googleButton.textContent = "Conectando...";
 
-    document.getElementById("assistantName").value =
-      profileData.assistantName || "DAS Assistant";
+      try {
+        await auth.setPersistence(
+          firebase.auth.Auth.Persistence.LOCAL
+        );
 
-    await loadMessages();
+        await auth.signInWithPopup(provider);
 
-  } catch(error) {
-    alert("No se pudieron cargar tus datos: " + error.message);
-  }
-});
+      } catch (error) {
+        console.error("Error de acceso:", error);
+        loginError.textContent = showError(error);
+      } finally {
+        googleButton.disabled = false;
+        googleButton.textContent = "Continuar con Google";
+      }
+    });
 
-document.getElementById("saveSettings").onclick = async () => {
-  if (!currentUser) return;
-
-  const name = document.getElementById("assistantName").value.trim();
-
-  if (!name) {
-    alert("Escribe un nombre para tu asistente.");
-    return;
-  }
-
-  try {
-    await db.collection("users").doc(currentUser.uid).set({
-      assistantName: name
-    }, {merge:true});
-
-    document.getElementById("settingsStatus").textContent =
-      "Personalización guardada correctamente.";
-
-  } catch(error) {
-    alert("No se pudo guardar: " + error.message);
-  }
-};
-
-document.getElementById("sendBtn").onclick = async () => {
-  if (!currentUser) return;
-
-  const field = document.getElementById("messageInput");
-  const message = field.value.trim();
-
-  if (!message) return;
-
-  try {
-    await db.collection("users")
-      .doc(currentUser.uid)
-      .collection("messages")
-      .add({
-        text: message,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    // CERRAR SESIÓN
+    document.getElementById("logoutButton")
+      .addEventListener("click", async () => {
+        try {
+          await auth.signOut();
+        } catch (error) {
+          status.textContent = "No se pudo cerrar sesión.";
+          console.error(error);
+        }
       });
 
-    field.value = "";
-    await loadMessages();
+    // VIGILAR EL ESTADO REAL DE AUTENTICACIÓN
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
 
-  } catch(error) {
-    alert("No se pudo guardar el mensaje: " + error.message);
-  }
-};
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
 
-async function loadMessages() {
-  if (!currentUser) return;
+      if (!user) {
+        loginScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        userInfo.textContent = "";
+        messages.innerHTML = "";
+        return;
+      }
 
-  const area = document.getElementById("messages");
-  area.innerHTML = "";
+      loginScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
 
-  const result = await db.collection("users")
-    .doc(currentUser.uid)
-    .collection("messages")
-    .orderBy("createdAt", "asc")
-    .limit(100)
-    .get();
+      userInfo.textContent = user.email || "Cuenta conectada";
+      status.textContent = "Preparando tu espacio...";
 
-  result.forEach(doc => {
-    const item = document.createElement("div");
-    item.className = "msg user";
-    item.textContent = doc.data().text;
-    area.appendChild(item);
-  });
-}
-</script>
+      try {
+        const userRef = db.collection("users").doc(user.uid);
+        const userDoc = await userRef.get();
+
+        if (!userDoc.exists) {
+          await userRef.set({
+            email: user.email || "",
+            assistantName: "DAS",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          await userRef.set({
+            email: user.email || ""
+          }, { merge: true });
+        }
+
+        const updatedDoc = await userRef.get();
+        const profile = updatedDoc.data() || {};
+
+        assistantNameInput.value =
+          profile.assistantName || "DAS";
+
+        document.getElementById("welcomeTitle").textContent =
+          "Conversación con " + assistantNameInput.value;
+
+        listenToMessages(user.uid);
+        status.textContent = "Tu espacio está listo.";
+
+      } catch (error) {
+        console.error("Error preparando el espacio:", error);
+        status.textContent =
+          "Entraste, pero hubo un problema al cargar tus datos: " +
+          error.message;
+      }
+    });
+
+    // CARGAR CONVERSACIONES DE ESTA CUENTA
+    function listenToMessages(uid) {
+      unsubscribeMessages = db
+        .collection("users")
+        .doc(uid)
+        .collection("messages")
+        .orderBy("createdAt", "asc")
+        .limit(60)
+        .onSnapshot((snapshot) => {
+          messages.innerHTML = "";
+
+          if (snapshot.empty) {
+            addMessage(
+              "¡Hola! Tu espacio está listo. Puedes escribir tu primer mensaje.",
+              false
+            );
+            return;
+          }
+
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            addMessage(data.text || "", data.sender === "user");
+          });
+        }, (error) => {
+          console.error("Error cargando mensajes:", error);
+          status.textContent = "No se pudieron cargar tus conversaciones.";
+        });
+    }
+
+    // MOSTRAR MENSAJES COMO TEXTO SEGURO
+    function addMessage(text, mine) {
+      const element = document.createElement("div");
+      element.className = "message " +
+        (mine ? "mine" : "system-message");
+      element.textContent = text;
+      messages.appendChild(element);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    // GUARDAR MENSAJES
+    document.getElementById("chatForm")
+      .addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!currentUser) return;
+
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        messageInput.value = "";
+        status.textContent = "Guardando mensaje...";
+
+        try {
+          await db.collection("users")
+            .doc(currentUser.uid)
+            .collection("messages")
+            .add({
+              text: text,
+              sender: "user",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+          status.textContent = "Mensaje guardado.";
+
+        } catch (error) {
+          console.error("Error guardando mensaje:", error);
+          status.textContent =
+            "No se pudo guardar el mensaje. Comprueba tu conexión.";
+          messageInput.value = text;
+        }
+      });
+
+    // PERSONALIZAR EL NOMBRE DEL ASISTENTE
+    document.getElementById("saveNameButton")
+      .addEventListener("click", async () => {
+        if (!currentUser) return;
+
+        const name = assistantNameInput.value.trim();
+
+        if (!name) {
+          status.textContent = "Escribe un nombre primero.";
+          return;
+        }
+
+        try {
+          await db.collection("users")
+            .doc(currentUser.uid)
+            .set({
+              assistantName: name
+            }, { merge: true });
+
+          document.getElementById("welcomeTitle").textContent =
+            "Conversación con " + name;
+
+          status.textContent = "Nombre guardado correctamente.";
+
+        } catch (error) {
+          console.error(error);
+          status.textContent = "No se pudo guardar el nombre.";
+        }
+      });
+  </script>
 </body>
 </html>
