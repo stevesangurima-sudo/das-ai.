@@ -1,514 +1,340 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#081426">
-<title>DAS AI</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="DAS AI, tu asistente personal de inteligencia artificial.">
+  <title>DAS AI — Tu asistente personal</title>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Firebase compat: Authentication + Firestore -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<style>
-:root {
-  --bg:#081426;
-  --panel:#101f35;
-  --panel2:#142943;
-  --blue:#4388ff;
-  --cyan:#60c9ff;
-  --text:#f1f6ff;
-  --muted:#91a5c1;
-  --border:rgba(150,185,230,.13);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,Arial,sans-serif;min-height:100vh;
-}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-#loginScreen{
-  min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:22px;
-  background:radial-gradient(circle at 50% 25%,#173b68 0,#081426 60%);
-}
-.login-card{
-  width:100%;max-width:420px;background:#101f35;
-  border:1px solid var(--border);border-radius:25px;
-  padding:35px 26px;text-align:center;
-  box-shadow:0 25px 80px #0007;
-}
-.logo{
-  width:70px;height:70px;border-radius:22px;
-  display:grid;place-items:center;margin:auto;
-  background:linear-gradient(135deg,#347aff,#55c8ff);
-  color:white;font-size:30px;font-weight:900;
-}
-.login-card h1{font-size:29px;margin:18px 0 7px}
-.login-card p{color:var(--muted);line-height:1.6}
-.google-btn{
-  width:100%;padding:14px;border:0;border-radius:12px;
-  background:white;color:#17243a;font-weight:700;margin-top:20px;
-}
-#loginError{color:#ff9c9c;font-size:13px;margin-top:15px}
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg2: #0a1728;
+      --panel: rgba(14, 29, 49, .88);
+      --panel2: #10223a;
+      --line: rgba(135, 180, 230, .13);
+      --text: #edf5ff;
+      --muted: #91a6bf;
+      --blue: #4ba8ff;
+      --cyan: #55e3f2;
+      --purple: #8d7cff;
+      --danger: #ff7c91;
+      --success: #59d6a4;
+      --shadow: 0 22px 70px rgba(0,0,0,.32);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(38,119,204,.16), transparent 38%),
+        radial-gradient(ellipse at 90% 85%, rgba(87,75,190,.12), transparent 36%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .gradient {
+      background: linear-gradient(100deg, #eaf7ff, #63c6ff 48%, #9a91ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .glow {
+      box-shadow: 0 0 28px rgba(75,168,255,.17), inset 0 0 20px rgba(75,168,255,.035);
+    }
 
-#app{display:none;min-height:100vh}
-.sidebar{
-  position:fixed;inset:0 auto 0 0;width:260px;
-  background:#0c1a2d;border-right:1px solid var(--border);
-  padding:20px 15px;display:flex;flex-direction:column;
-  z-index:5;overflow:auto;
-}
-.brand{display:flex;align-items:center;gap:12px;padding:7px 9px 25px}
-.brand-icon{
-  width:43px;height:43px;border-radius:14px;
-  background:linear-gradient(135deg,#347aff,#55c8ff);
-  display:grid;place-items:center;font-size:21px;font-weight:900;
-}
-.brand strong{font-size:19px;letter-spacing:1px}
-.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.side-label{
-  color:#7087a7;font-size:10px;letter-spacing:1.5px;
-  font-weight:800;padding:15px 11px 8px;
-}
-.nav-btn{
-  border:0;background:transparent;color:#aebed3;
-  padding:12px;border-radius:11px;text-align:left;
-  width:100%;display:flex;align-items:center;gap:12px;
-  margin:2px 0;font-size:13px;
-}
-.nav-btn:hover,.nav-btn.active{background:#1a3454;color:white}
-.nav-btn.active{box-shadow:inset 3px 0 var(--blue)}
-.nav-icon{width:20px;text-align:center;font-size:17px}
-#historyList{display:flex;flex-direction:column;gap:4px}
-.history-item{
-  background:transparent;border:0;color:#9eb0c8;
-  text-align:left;padding:9px 12px;border-radius:9px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:12px;
-}
-.history-item:hover{background:#172c47;color:white}
-.user-box{
-  margin-top:auto;border-top:1px solid var(--border);
-  padding:16px 7px 4px;display:flex;align-items:center;gap:10px;
-}
-.avatar{
-  width:35px;height:35px;border-radius:50%;
-  background:#254c7d;display:grid;place-items:center;
-  font-weight:bold;overflow:hidden;flex-shrink:0;
-}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.user-info{min-width:0;flex:1}
-.user-info strong{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis}
-.user-info small{font-size:10px;color:var(--muted)}
-.logout{
-  border:0;background:transparent;color:#91a5c1;
-  padding:8px;font-size:17px;
-}
-.main{margin-left:260px;min-height:100vh}
-.topbar{
-  height:68px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 28px;background:#0a182a;
-  position:sticky;top:0;z-index:3;
-}
-.topbar-title{font-size:14px;font-weight:700}
-.online{font-size:11px;color:#70dfb1}
-.online:before{content:"";display:inline-block;width:7px;height:7px;
-background:#52d69b;border-radius:50%;margin-right:7px}
-#mobileMenu{display:none;background:transparent;border:0;color:white;font-size:22px}
-.content{max-width:1050px;margin:auto;padding:30px 28px 110px}
-.page{display:none}
-.page.active{display:block}
-.welcome{
-  text-align:center;padding:38px 15px 25px;
-}
-.robot{
-  width:112px;height:112px;border-radius:35px;
-  margin:0 auto 20px;display:grid;place-items:center;
-  background:linear-gradient(145deg,#183e70,#10233e);
-  border:1px solid #3e80c8;
-  box-shadow:0 0 45px #247bff25;
-  font-size:58px;
-}
-.welcome h1{font-size:30px;margin:10px 0}
-.welcome p{color:var(--muted);font-size:14px}
-.gradient-text{
-  background:linear-gradient(90deg,#63a0ff,#6de0ff);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.suggestions{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;max-width:680px;margin:25px auto;
-}
-.suggestion{
-  border:1px solid var(--border);background:#10223a;
-  color:#dceaff;text-align:left;padding:17px;border-radius:15px;
-  line-height:1.5;font-size:13px;
-}
-.suggestion:hover{border-color:#4388ff;background:#142d4d}
-.suggestion span{display:block;font-size:20px;margin-bottom:8px}
-.chat-area{max-width:780px;margin:20px auto}
-.message{display:flex;gap:11px;margin:20px 0;align-items:flex-start}
-.message.user{flex-direction:row-reverse}
-.message-icon{
-  width:33px;height:33px;flex-shrink:0;border-radius:11px;
-  background:#1c3d66;display:grid;place-items:center;
-}
-.message.user .message-icon{background:#315f9c}
-.bubble{
-  max-width:85%;padding:13px 16px;border-radius:15px;
-  background:#142943;border:1px solid var(--border);
-  font-size:14px;line-height:1.65;white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.message.user .bubble{background:#1b477a}
-.bubble img{max-width:100%;border-radius:10px;margin-top:8px}
-.composer-wrap{
-  position:fixed;bottom:0;left:260px;right:0;
-  padding:15px 25px 18px;
-  background:linear-gradient(transparent,#081426 22%);
-  z-index:4;
-}
-.composer{max-width:780px;margin:auto}
-.input-box{
-  display:flex;align-items:flex-end;gap:9px;
-  background:#12253e;border:1px solid #294767;
-  border-radius:18px;padding:10px;
-  box-shadow:0 10px 35px #0005;
-}
-#messageInput{
-  flex:1;min-width:0;max-height:130px;resize:none;
-  border:0;outline:0;background:transparent;color:white;
-  padding:10px;font-size:14px;
-}
-.tool-btn{
-  border:0;background:transparent;color:#a9c0df;
-  padding:9px;border-radius:10px;font-size:19px;
-}
-.tool-btn:hover{background:#254465}
-.send-btn{
-  border:0;border-radius:12px;width:42px;height:42px;
-  color:white;background:linear-gradient(135deg,#347aff,#49a9ff);
-  font-size:18px;
-}
-.composer-note{text-align:center;color:#7186a3;font-size:10px;margin-top:9px}
-#photoPreview{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.preview-item{position:relative}
-.preview-item img{width:65px;height:65px;object-fit:cover;border-radius:10px}
-.preview-item button{
-  position:absolute;right:-5px;top:-5px;border:0;
-  border-radius:50%;background:#e35d68;color:white;
-}
-.section-heading{margin:15px 0 24px}
-.section-heading h1{font-size:25px;margin-bottom:7px}
-.section-heading p{color:var(--muted);font-size:13px}
-.panel{
-  background:#102139;border:1px solid var(--border);
-  border-radius:17px;padding:20px;margin-bottom:15px;
-}
-.panel h3{margin:0 0 8px;font-size:16px}
-.panel p{color:var(--muted);font-size:13px;line-height:1.6}
-.field{
-  width:100%;padding:12px;border:1px solid #2b4667;
-  border-radius:10px;background:#0b1b30;color:white;
-  outline:none;margin:7px 0 13px;
-}
-.primary{
-  border:0;background:#347aff;color:white;
-  border-radius:10px;padding:11px 16px;font-weight:700;
-}
-.secondary{
-  border:1px solid #365575;background:#172c47;
-  color:#dceaff;border-radius:10px;padding:10px 14px;
-}
-.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.tool-card{
-  background:#102139;border:1px solid var(--border);
-  border-radius:16px;padding:20px;
-}
-.tool-card .big{font-size:30px}
-.tool-card h3{margin:12px 0 5px}
-.tool-card p{color:var(--muted);font-size:12px;line-height:1.6}
-.status-tag{
-  display:inline-block;font-size:10px;padding:5px 8px;
-  border-radius:20px;background:#263c56;color:#b8d5ff;
-}
-.empty{color:var(--muted);font-size:12px;padding:10px}
-#toast{
-  position:fixed;bottom:105px;left:50%;transform:translateX(-50%);
-  background:#1b3452;border:1px solid #41658b;
-  padding:11px 17px;border-radius:12px;font-size:12px;
-  z-index:20;display:none;max-width:90%;text-align:center;
-}
-@media(max-width:760px){
-  .sidebar{transform:translateX(-100%);transition:.25s;width:275px}
-  .sidebar.open{transform:translateX(0)}
-  .main{margin-left:0}
-  #mobileMenu{display:block}
-  .topbar{padding:0 16px}
-  .content{padding:20px 15px 115px}
-  .composer-wrap{left:0;padding:12px 12px 15px}
-  .welcome{padding-top:25px}
-  .welcome h1{font-size:25px}
-  .suggestions,.tool-grid{grid-template-columns:1fr}
-}
-</style>
-</head>
+    /* Login */
+    #loginScreen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-orb {
+      position: absolute;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: .18;
+      pointer-events: none;
+      animation: orbFloat 9s ease-in-out infinite alternate;
+    }
+    .login-orb.one { background: #168bff; top: -150px; left: -100px; }
+    .login-orb.two { background: #7457ff; bottom: -180px; right: -100px; animation-delay: -4s; }
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 430px);
+      padding: 34px 30px 30px;
+      border: 1px solid rgba(139,190,245,.19);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(17,37,62,.94), rgba(8,20,36,.96));
+      box-shadow: var(--shadow), 0 0 65px rgba(47,135,225,.1);
+      text-align: center;
+      animation: riseIn .7s both;
+    }
+    .login-mark {
+      width: 62px; height: 62px;
+      margin: 0 auto 15px;
+      display: grid; place-items: center;
+      border-radius: 20px;
+      font-size: 30px; font-weight: 850;
+      color: white;
+      background: linear-gradient(145deg, #268de9, #655eea);
+      box-shadow: 0 10px 35px rgba(54,139,255,.3);
+    }
+    .login-card h1 { margin: 0; font-size: 34px; letter-spacing: -.8px; }
+    .login-card p { color: var(--muted); line-height: 1.6; margin: 12px 0 23px; }
+    .google-btn {
+      width: 100%;
+      min-height: 52px;
+      display: flex; align-items: center; justify-content: center; gap: 11px;
+      border: 1px solid rgba(190,215,245,.23);
+      border-radius: 14px;
+      background: #f7faff;
+      color: #152338;
+      font-weight: 750;
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+    }
+    .google-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,.2); }
+    .google-btn:disabled { opacity: .55; cursor: wait; }
+    .google-g { font-weight: 900; font-size: 20px; color: #4285f4; }
+    #loginError, #appError { min-height: 20px; margin-top: 13px; color: var(--danger); font-size: 13px; line-height: 1.45; }
+    .login-note { font-size: 11px; color: #7188a3; margin-top: 20px; }
 
-<body>
+    /* Main layout */
+    #app { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 30;
+      width: 260px; padding: 23px 15px;
+      display: flex; flex-direction: column;
+      background: rgba(7,17,31,.94);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(20px);
+      transition: transform .28s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 3px 10px 27px; }
+    .brand-icon {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 14px; font-size: 22px; font-weight: 900;
+      background: linear-gradient(145deg, #258de8, #625be6);
+      box-shadow: 0 7px 22px rgba(49,137,255,.25);
+    }
+    .brand strong { display: block; font-size: 16px; letter-spacing: .5px; }
+    .brand small { display: block; margin-top: 3px; font-size: 9px; letter-spacing: 1.8px; color: #7992af; }
+    .side-label { padding: 15px 11px 8px; color: #657d99; font-size: 10px; letter-spacing: 1.6px; font-weight: 800; }
+    .nav-btn {
+      width: 100%; border: 0; background: transparent; color: #9fb2c9;
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      padding: 11px 12px; margin: 2px 0; border-radius: 12px;
+      transition: background .2s, color .2s, transform .2s;
+    }
+    .nav-btn:hover { background: rgba(83,151,224,.1); color: white; transform: translateX(2px); }
+    .nav-btn.active { color: #eaf6ff; background: linear-gradient(90deg, rgba(48,139,230,.23), rgba(87,104,218,.09)); box-shadow: inset 2px 0 #55b8ff; }
+    .nav-icon { width: 21px; text-align: center; font-size: 18px; color: #72baff; }
+    .history-area { min-height: 0; overflow-y: auto; }
+    #historyList { padding: 0 5px; }
+    .history-item {
+      width: 100%; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-align: left; padding: 9px 10px; margin: 2px 0; border: 0; border-radius: 9px;
+      color: #8fa5be; background: transparent; font-size: 12px;
+    }
+    .history-item:hover { background: rgba(255,255,255,.06); color: white; }
+    .user-box {
+      margin-top: auto; padding: 13px 9px 2px; border-top: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(145deg,#258de8,#7568ef); font-weight: 800; }
+    .user-info { min-width: 0; flex: 1; }
+    .user-info strong { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-info small { color: #7e94ad; font-size: 10px; }
+    .logout-btn { border: 0; background: transparent; color: #8da4bf; padding: 8px; border-radius: 9px; }
+    .logout-btn:hover { background: rgba(255,255,255,.08); color: white; }
 
-<section id="loginScreen">
-  <div class="login-card">
-    <div class="logo">D</div>
-    <h1>DAS <span class="gradient-text">AI</span></h1>
-    <p>Tu espacio personal de inteligencia artificial.<br>Inicia sesión para comenzar.</p>
-    <button class="google-btn" id="googleLogin">🌐 Continuar con Google</button>
-    <div id="loginError"></div>
-  </div>
-</section>
+    .main { margin-left: 260px; min-height: 100vh; }
+    .topbar {
+      height: 72px; padding: 0 30px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); background: rgba(7,17,31,.55); backdrop-filter: blur(15px);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-title { font-size: 14px; font-weight: 750; }
+    .topbar-sub { color: #7991ad; font-size: 11px; margin-top: 3px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .status-pill { display: flex; align-items: center; gap: 7px; color: #92b9d7; font-size: 11px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 30px; }
+    .status-dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
+    #mobileMenu { display: none; border: 1px solid var(--line); background: var(--panel); color: white; border-radius: 10px; padding: 8px 11px; }
+    .content { max-width: 1120px; margin: 0 auto; padding: 34px 34px 120px; }
+    .page { display: none; animation: pageIn .35s ease both; }
+    .page.active { display: block; }
+    .eyebrow { color: #72baff; font-size: 10px; font-weight: 850; letter-spacing: 2px; }
+    .page-title { font-size: clamp(25px, 4vw, 36px); margin: 9px 0 8px; letter-spacing: -1px; }
+    .page-desc { color: var(--muted); line-height: 1.65; max-width: 650px; font-size: 14px; }
 
-<div id="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-icon">D</div>
-      <div><strong>DAS AI</strong><small>PERSONAL ASSISTANT</small></div>
-    </div>
+    /* Animated robot */
+    .welcome-hero {
+      display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 15px;
+      min-height: 340px; padding: 28px 30px; margin-bottom: 25px;
+      border: 1px solid rgba(95,164,230,.18); border-radius: 27px;
+      background: linear-gradient(115deg, rgba(17,43,70,.88), rgba(18,28,58,.68));
+      position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .welcome-hero:before {
+      content: ""; position: absolute; width: 380px; height: 380px; right: -90px; top: -180px;
+      border-radius: 50%; border: 1px solid rgba(90,185,255,.13); box-shadow: 0 0 0 35px rgba(90,185,255,.025), 0 0 0 75px rgba(90,185,255,.02);
+    }
+    .welcome-copy { position: relative; z-index: 2; }
+    .welcome-copy h1 { margin: 12px 0; font-size: clamp(29px, 4vw, 43px); letter-spacing: -1.5px; line-height: 1.12; }
+    .welcome-copy p { color: #9eb2ca; max-width: 470px; line-height: 1.7; font-size: 14px; }
+    .primary-btn {
+      border: 0; border-radius: 12px; padding: 12px 17px; margin-top: 12px;
+      color: white; font-weight: 750; background: linear-gradient(100deg,#258fe9,#6269ed);
+      box-shadow: 0 8px 24px rgba(47,129,230,.23); transition: transform .2s, filter .2s;
+    }
+    .primary-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .secondary-btn {
+      border: 1px solid var(--line); border-radius: 11px; padding: 10px 14px;
+      color: #c9dcf0; background: rgba(255,255,255,.045); transition: background .2s;
+    }
+    .secondary-btn:hover { background: rgba(255,255,255,.09); }
+    .robot-stage { min-height: 260px; display: grid; place-items: center; position: relative; }
+    .robot-halo {
+      position: absolute; width: 230px; height: 230px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(65,169,255,.18), rgba(80,108,235,.07) 48%, transparent 70%);
+      animation: pulse 3.5s ease-in-out infinite;
+    }
+    .robot {
+      position: relative; width: 174px; height: 190px;
+      animation: robotFloat 4.3s ease-in-out infinite;
+      filter: drop-shadow(0 18px 23px rgba(0,0,0,.3));
+    }
+    .robot-antenna { position: absolute; width: 4px; height: 22px; top: 0; left: 85px; background: linear-gradient(#8cecff,#368ee9); border-radius: 4px; }
+    .robot-antenna:after { content:""; position:absolute; width:10px; height:10px; border-radius:50%; background:#6beaff; left:-3px; top:-7px; box-shadow:0 0 15px #57dfff; animation: antennaBlink 1.8s infinite; }
+    .robot-head {
+      position: absolute; top: 19px; left: 12px; width: 150px; height: 119px;
+      border: 2px solid #8bd7ff; border-radius: 43px 43px 37px 37px;
+      background: linear-gradient(145deg,#e4f6ff 0%,#9ecdf0 23%,#527fae 55%,#1a3657 100%);
+      box-shadow: inset 0 5px 12px rgba(255,255,255,.65), inset 0 -12px 20px rgba(3,22,48,.48), 0 0 28px rgba(67,178,255,.35);
+    }
+    .robot-ear { position:absolute; top:57px; width:17px; height:38px; border-radius:9px; background:linear-gradient(90deg,#1c4d79,#8cdcff); border:1px solid #8bdcff; }
+    .robot-ear.left { left:0; } .robot-ear.right { right:0; }
+    .robot-face {
+      position:absolute; inset: 24px 18px 21px; border-radius: 29px;
+      background: linear-gradient(145deg,#071b32,#0a2d4c);
+      border: 1px solid rgba(114,218,255,.7); box-shadow: inset 0 0 18px rgba(57,172,255,.2);
+      display:flex; align-items:center; justify-content:center; gap:24px;
+    }
+    .robot-eye {
+      width: 17px; height: 23px; border-radius: 50%;
+      background: #71eaff; box-shadow: 0 0 9px #54dfff, 0 0 20px rgba(76,210,255,.9);
+      animation: eyeGlow 2.6s ease-in-out infinite;
+    }
+    .robot-mouth {
+      position:absolute; width:28px; height:8px; border-bottom:2px solid #68dfff;
+      border-radius:50%; bottom:14px; left:50%; transform:translateX(-50%);
+    }
+    .robot-body {
+      position:absolute; width:105px; height:54px; left:34px; top:137px;
+      border-radius: 22px 22px 15px 15px; border:1px solid #70bff1;
+      background:linear-gradient(145deg,#b8e5ff,#477eaf 60%,#183858);
+      box-shadow:inset 0 4px 9px rgba(255,255,255,.5);
+    }
+    .robot-core {
+      position:absolute; width:23px; height:23px; left:40px; top:13px; border-radius:50%;
+      background:radial-gradient(circle,#d8ffff 0%,#57e3ff 35%,#2585df 70%);
+      box-shadow:0 0 15px #50dcff,0 0 25px rgba(63,177,255,.8);
+      animation: corePulse 2s ease-in-out infinite;
+    }
+    .robot-arm { position:absolute; top:144px; width:19px; height:42px; border-radius:12px; background:linear-gradient(90deg,#24547e,#9ddfff); border:1px solid #76c9f7; }
+    .robot-arm.left { left:18px; transform:rotate(18deg); }
+    .robot-arm.right { right:18px; transform:rotate(-18deg); }
+    .robot-shadow { position:absolute; bottom:3px; width:120px; height:15px; background:rgba(0,0,0,.3); filter:blur(9px); border-radius:50%; animation: shadowPulse 4.3s infinite; }
+    .robot-spark { position:absolute; color:#8beaff; font-size:17px; animation:sparkle 3s ease-in-out infinite; }
+    .robot-spark.s1 { top:48px; right:12px; } .robot-spark.s2 { bottom:45px; left:9px; animation-delay:1.1s; }
 
-    <div class="side-label">PRINCIPAL</div>
-    <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Inicio</button>
-    <button class="nav-btn" data-page="chat"><span class="nav-icon">▤</span>Nuevo chat</button>
-    <button class="nav-btn" data-page="history"><span class="nav-icon">◷</span>Historial</button>
+    .quick-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .quick-card, .panel {
+      border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,rgba(17,35,57,.86),rgba(10,24,42,.88));
+      padding:19px; transition:transform .22s,border-color .22s,background .22s;
+    }
+    .quick-card { cursor:pointer; }
+    .quick-card:hover { transform:translateY(-4px); border-color:rgba(90,181,255,.38); background:rgba(20,44,72,.95); }
+    .quick-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:rgba(66,157,241,.13); color:#7bc8ff; font-size:19px; margin-bottom:13px; }
+    .quick-card strong { display:block; font-size:14px; }
+    .quick-card p { color:var(--muted); font-size:12px; line-height:1.5; margin:7px 0 0; }
 
-    <div class="side-label">HERRAMIENTAS</div>
-    <button class="nav-btn" data-page="photos"><span class="nav-icon">▧</span>Fotografías</button>
-    <button class="nav-btn" data-page="images"><span class="nav-icon">✧</span>Crear imágenes</button>
-    <button class="nav-btn" data-page="personalize"><span class="nav-icon">⚙</span>Personalizar</button>
+    /* Chat */
+    .chat-shell { max-width:850px; margin:0 auto; }
+    .chat-heading { margin-bottom:18px; }
+    #chatMessages {
+      min-height: 310px; max-height: 53vh; overflow-y:auto; padding: 8px 2px 18px;
+      display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth;
+    }
+    .message { display:flex; gap:10px; align-items:flex-start; animation:messageIn .28s ease both; }
+    .message.user { flex-direction:row-reverse; }
+    .message-avatar { flex:0 0 31px; width:31px; height:31px; border-radius:11px; display:grid; place-items:center; font-size:13px; font-weight:800; background:linear-gradient(145deg,#268fe9,#6565e8); }
+    .message.user .message-avatar { background:#243a56; }
+    .message-bubble { max-width:min(82%,680px); padding:12px 15px; border:1px solid var(--line); border-radius:4px 16px 16px 16px; background:rgba(17,37,60,.88); color:#dceaff; font-size:14px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .message.user .message-bubble { border-radius:16px 4px 16px 16px; background:linear-gradient(135deg,rgba(38,119,197,.35),rgba(82,83,175,.28)); }
+    .message-bubble img { display:block; max-width:100%; max-height:230px; border-radius:10px; margin-top:8px; }
+    .typing { display:flex; gap:5px; padding:5px 2px; }
+    .typing i { width:6px; height:6px; border-radius:50%; background:#79cfff; animation:typing .8s infinite alternate; }
+    .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+    .composer {
+      border:1px solid rgba(112,174,230,.22); background:rgba(13,29,49,.96);
+      border-radius:18px; padding:10px; box-shadow:0 12px 38px rgba(0,0,0,.2);
+    }
+    .composer textarea { width:100%; min-height:54px; max-height:150px; resize:vertical; color:var(--text); border:0; outline:0; background:transparent; padding:8px 9px; font-size:14px; }
+    .composer textarea::placeholder { color:#7088a3; }
+    .composer-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 3px 1px; }
+    .composer-tools { display:flex; align-items:center; gap:7px; }
+    .tool-btn { border:1px solid var(--line); background:rgba(255,255,255,.04); color:#a9c3df; border-radius:10px; padding:8px 10px; }
+    .tool-btn:hover { background:rgba(73,154,226,.13); color:white; }
+    .send-btn { border:0; border-radius:11px; padding:9px 15px; background:linear-gradient(100deg,#278fe9,#6266e9); color:white; font-weight:800; }
+    .send-btn:disabled { opacity:.45; cursor:wait; }
+    #imageInput { display:none; }
+    .small-note { color:#7188a2; font-size:10px; line-height:1.5; margin:9px 4px 0; }
 
-    <div class="side-label">CONECTAR</div>
-    <button class="nav-btn" data-page="whatsapp"><span class="nav-icon">◉</span>WhatsApp</button>
-    <button class="nav-btn" data-page="tiktok"><span class="nav-icon">♪</span>TikTok</button>
+    /* Other pages */
+    .section-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:22px; }
+    .panel h3 { margin:0 0 8px; font-size:15px; }
+    .panel p { color:var(--muted); font-size:13px; line-height:1.6; }
+    .field { display:block; width:100%; margin:10px 0; padding:12px 13px; color:var(--text); border:1px solid var(--line); border-radius:11px; background:#09182a; outline:none; }
+    .field:focus { border-color:rgba(82,177,255,.6); box-shadow:0 0 0 3px rgba(72,157,237,.1); }
+    .notice { padding:13px 14px; border:1px solid rgba(97,170,235,.2); border-radius:12px; background:rgba(53,119,184,.09); color:#a9c9e8; font-size:12px; line-height:1.6; margin-top:14px; }
+    .feature-list { padding-left:18px; color:#9db2c9; font-size:13px; line-height:1.9; }
+    .photo-preview { display:flex; flex-wrap:wrap; gap:9px; margin-top:10px; }
+    .photo-preview img { width:74px; height:74px; object-fit:cover; border-radius:10px; border:1px solid var(--line); }
+    .empty-state { text-align:center; padding:40px 15px; color:#8198b2; }
+    .empty-state .big { font-size:35px; margin-bottom:12px; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translate(-50%,20px); opacity:0; pointer-events:none; z-index:80; padding:11px 16px; border-radius:12px; background:#173453; border:1px solid rgba(130,195,255,.25); color:#e8f5ff; font-size:12px; transition:.25s; box-shadow:var(--shadow); max-width:90vw; text-align:center; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
 
-    <div class="side-label">CONVERSACIONES</div>
-    <div id="historyList"><div class="empty">Tus chats aparecerán aquí.</div></div>
+    @keyframes riseIn { from{opacity:0;transform:translateY(18px) scale(.985)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @keyframes pageIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes messageIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes robotFloat { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-12px) rotate(1deg)} }
+    @keyframes shadowPulse { 0%,100%{transform:scaleX(1);opacity:.5} 50%{transform:scaleX(.78);opacity:.28} }
+    @keyframes pulse { 0%,100%{transform:scale(.92);opacity:.7} 50%{transform:scale(1.08);opacity:1} }
+    @keyframes eyeGlow { 0%,100%{opacity:1;transform:scaleY(1)} 48%{opacity:.85} 52%{transform:scaleY(.18)} 56%{transform:scaleY(1)} }
+    @keyframes corePulse { 0%,100%{box-shadow:0 0 12px #50dcff} 50%{box-shadow:0 0 24px #50dcff,0 0 35px rgba(63,177,255,.8)} }
+    @keyframes antennaBlink { 0%,100%{opacity:1} 50%{opacity:.45} }
+    @keyframes sparkle { 0%,100%{opacity:.35;transform:scale(.7) rotate(0)} 50%{opacity:1;transform:scale(1.2) rotate(30deg)} }
+    @keyframes orbFloat { from{transform:translate(0,0)} to{transform:translate(45px,35px)} }
+    @keyframes typing { to{opacity:.25;transform:translateY(-4px)} }
 
-    <div class="user-box">
-      <div class="avatar" id="avatar">D</div>
-      <div class="user-info"><strong id="userName">Usuario</strong><small>Cuenta personal</small></div>
-      <button class="logout" id="logoutBtn" title="Cerrar sesión">↪</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button id="mobileMenu">☰</button>
-        <div class="topbar-title" id="pageTitle">Inicio</div>
-      </div>
-      <div class="online">Servidor DAS AI</div>
-    </header>
-
-    <div class="content">
-      <section class="page active" id="page-home">
-        <div class="welcome">
-          <div class="robot">🤖</div>
-          <h1>Hola, <span class="gradient-text" id="welcomeName">¿qué hacemos?</span></h1>
-          <p>Soy DAS AI. Estoy aquí para ayudarte a pensar, aprender y crear.</p>
-          <div class="suggestions">
-            <button class="suggestion" data-prompt="Explícame un tema difícil de forma sencilla."><span>✦</span>Aprender algo nuevo</button>
-            <button class="suggestion" data-prompt="Ayúdame a organizar mis tareas y actividades."><span>▤</span>Organizar mis tareas</button>
-            <button class="suggestion" data-prompt="Dame ideas creativas para un proyecto."><span>✧</span>Crear nuevas ideas</button>
-            <button class="suggestion" data-prompt="Ayúdame a resolver un problema paso a paso."><span>⌘</span>Resolver un problema</button>
-          </div>
-          <button class="primary" id="startChat">＋ Empezar un chat</button>
-        </div>
-      </section>
-
-      <section class="page" id="page-chat">
-        <div class="section-heading">
-          <h1>Conversación</h1>
-          <p>Habla con DAS AI. Puedes escribir o adjuntar fotografías.</p>
-        </div>
-        <div class="chat-area" id="chatMessages"></div>
-      </section>
-
-      <section class="page" id="page-history">
-        <div class="section-heading"><h1>Historial</h1><p>Tus conversaciones guardadas en tu cuenta.</p></div>
-        <div class="panel" id="fullHistory"><p>Cargando conversaciones...</p></div>
-      </section>
-
-      <section class="page" id="page-photos">
-        <div class="section-heading"><h1>Fotografías</h1><p>Adjunta una imagen en el chat para pedirle a DAS AI que la analice.</p></div>
-        <div class="panel">
-          <h3>📷 Analizar una fotografía</h3>
-          <p>Puedes seleccionar una imagen de tu dispositivo o tomar una fotografía con la cámara. Después, escribe qué quieres saber y envíala en el chat.</p>
-          <button class="primary" id="photoStart">Seleccionar fotografía</button>
-          <button class="secondary" id="cameraStart">Abrir cámara</button>
-        </div>
-        <div class="panel"><p>Las imágenes seleccionadas se envían para su análisis, pero esta versión no las almacena permanentemente en tu historial.</p></div>
-      </section>
-
-      <section class="page" id="page-images">
-        <div class="section-heading"><h1>Crear imágenes</h1><p>Tu espacio creativo.</p></div>
-        <div class="panel">
-          <div style="font-size:35px">✧</div>
-          <h3>Generación de imágenes</h3>
-          <span class="status-tag">Próximamente</span>
-          <p>La conexión de generación de imágenes requiere un servicio con disponibilidad y coste que debemos revisar antes de activarlo. No se realizarán cobros automáticamente.</p>
-        </div>
-      </section>
-
-      <section class="page" id="page-personalize">
-        <div class="section-heading"><h1>Personalizar DAS AI</h1><p>Configura cómo quieres que se comporte tu asistente.</p></div>
-        <div class="panel">
-          <h3>Nombre del asistente</h3>
-          <input class="field" id="assistantName" maxlength="30" placeholder="DAS AI">
-          <h3>Idioma</h3>
-          <select class="field" id="assistantLanguage">
-            <option value="Español">Español</option>
-            <option value="English">English</option>
-            <option value="Português">Português</option>
-          </select>
-          <h3>Estilo de respuesta</h3>
-          <select class="field" id="assistantStyle">
-            <option value="Claro y amigable">Claro y amigable</option>
-            <option value="Breve y directo">Breve y directo</option>
-            <option value="Detallado y explicativo">Detallado y explicativo</option>
-            <option value="Creativo">Creativo</option>
-          </select>
-          <button class="primary" id="saveSettings">Guardar preferencias</button>
-        </div>
-      </section>
-
-      <section class="page" id="page-whatsapp">
-        <div class="section-heading"><h1>WhatsApp</h1><p>Conexiones y herramientas.</p></div>
-        <div class="tool-grid">
-          <div class="tool-card"><div class="big">💬</div><h3>WhatsApp</h3><span class="status-tag">No conectado</span><p>La integración requiere la plataforma oficial de WhatsApp Business y sus permisos.</p></div>
-          <div class="tool-card"><div class="big">🔒</div><h3>Privacidad</h3><p>DAS AI nunca te pedirá la contraseña de tu cuenta de WhatsApp.</p></div>
-        </div>
-      </section>
-
-      <section class="page" id="page-tiktok">
-        <div class="section-heading"><h1>TikTok</h1><p>Conexiones y herramientas.</p></div>
-        <div class="tool-grid">
-          <div class="tool-card"><div class="big">♪</div><h3>TikTok</h3><span class="status-tag">No conectado</span><p>Las funciones de integración requieren acceso autorizado a las herramientas oficiales de TikTok.</p></div>
-          <div class="tool-card"><div class="big">🔒</div><h3>Privacidad</h3><p>No compartas tu contraseña ni códigos de acceso. La conexión debe realizarse mediante autorización oficial.</p></div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <div class="composer-wrap hidden" id="composerWrap">
-    <div class="composer">
-      <div id="photoPreview"></div>
-      <div class="input-box">
-        <button class="tool-btn" id="attachBtn" title="Adjuntar imagen">＋</button>
-        <textarea id="messageInput" rows="1" placeholder="Escribe un mensaje a DAS AI..."></textarea>
-        <button class="send-btn" id="sendBtn" title="Enviar">➤</button>
-      </div>
-      <div class="composer-note">DAS AI puede cometer errores. Comprueba la información importante.</div>
-    </div>
-  </div>
-</div>
-
-<input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
-<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
-<div id="toast"></div>
-
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
-  authDomain: "das-ai-d1482.firebaseapp.com",
-  projectId: "das-ai-d1482",
-  storageBucket: "das-ai-d1482.firebasestorage.app",
-  messagingSenderId: "692235084296",
-  appId: "1:692235084296:web:a1c806265fe483003927bd",
-  measurementId: "G-3ETDD1KZ20"
-};
-
-const DAS_API_URL = "https://das-ai-server.stevesangurima.workers.dev";
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-let currentUser = null;
-let currentChatId = null;
-let selectedImages = [];
-let userSettings = {
-  assistantName: "DAS AI",
-  language: "Español",
-  style: "Claro y amigable"
-};
-
-const $ = id => document.getElementById(id);
-
-function toast(message) {
-  const el = $("toast");
-  el.textContent = message;
-  el.style.display = "block";
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => el.style.display = "none", 3500);
-}
-
-function showPage(name) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  const page = $("page-" + name);
-  if (page) page.classList.add("active");
-
-  document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.page === name);
-  });
-
-  const titles = {
-    home:"Inicio",chat:"Nuevo chat",history:"Historial",
-    photos:"Fotografías",images:"Crear imágenes",
-    personalize:"Personalizar",whatsapp:"WhatsApp",tiktok:"TikTok"
-  };
-
-  $("pageTitle").textContent = titles[name] || "DAS AI";
-  $("composerWrap").classList.toggle("hidden", name !== "chat");
-  $("sidebar").classList.remove("open");
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-function makeMessage(role, text, imageUrls = []) {
-  const row = document.createElement("div");
-  row.className = "message " + (role === "user" ? "user" : "assistant");
-
-  const icon = document.createElement("div");
-  icon.className = "message-icon";
-  icon.textContent = role === "user" ? "●" : "🤖";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.textContent = text;
-
-  imageUrls.forEach(src => {
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = "Imagen adjunta";
-    bubble.appendChild(document.createElement("br"));
-    bubble.appendChild(img);
-  });
-
-  row.append(icon, bubble);
-  $("chatMessages").appendChild(row);
-  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-  return row;
-}
-
-async function getChatRef() {
-  if (!currentUser) throw new Error("Inicia sesión nuevamente.");
-
-  if (!currentChatId) {
-    const ref = await db.collection("users")
-      .doc(cu
+    @media (max-width: 900px) {
+      .sidebar { widt
