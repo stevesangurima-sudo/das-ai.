@@ -3,7 +3,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e1d">
 <title>DAS AI</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -12,859 +13,599 @@
 
 <style>
 :root {
-  --bg:#080d1b;
-  --panel:#101a30;
-  --panel2:#14213b;
-  --blue:#3478ff;
-  --cyan:#55c8ff;
-  --text:#f4f7ff;
-  --muted:#91a0bb;
-  --border:rgba(150,180,255,.13);
+  --bg:#080e1d;
+  --sidebar:#0b1427;
+  --panel:#111d34;
+  --panel2:#172744;
+  --blue:#347cff;
+  --cyan:#55d1ff;
+  --white:#f4f7ff;
+  --muted:#91a1bd;
+  --line:#ffffff13;
 }
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  font-family:Inter,Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  min-height:100vh;
-}
-
-button,input {font:inherit}
-button {cursor:pointer}
-
-.hidden {display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
 
 /* LOGIN */
-
-#login {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:
-    radial-gradient(circle at 50% 35%,#173b72 0%,#0b1730 38%,#080d1b 75%);
+#login{
+ min-height:100vh;display:grid;place-items:center;padding:20px;
+ background:radial-gradient(ellipse at 50% 40%,#193e70,#0b1730 48%,#080e1d 85%);
 }
-
-.login-card {
-  width:100%;
-  max-width:420px;
-  padding:35px 28px;
-  text-align:center;
-  background:rgba(16,26,48,.88);
-  border:1px solid var(--border);
-  border-radius:25px;
-  box-shadow:0 20px 80px #0008;
-  animation:appear .7s ease;
+.login-card{
+ width:100%;max-width:410px;padding:35px 27px;text-align:center;
+ background:#111d34ee;border:1px solid var(--line);border-radius:25px;
+ box-shadow:0 25px 80px #0008;
 }
-
-.logo {
-  font-size:37px;
-  font-weight:900;
-  letter-spacing:3px;
-  background:linear-gradient(90deg,#fff,#53baff);
-  color:transparent;
-  background-clip:text;
+.logo{font-size:38px;font-weight:900;letter-spacing:4px;
+ background:linear-gradient(90deg,#fff,#57caff);color:transparent;background-clip:text}
+.login-card p{color:var(--muted);line-height:1.6}
+.google-btn{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ background:#fff;color:#17233b;font-weight:bold;margin-top:20px
 }
-
-.login-card p {color:var(--muted);line-height:1.6}
-
-.google-btn {
-  width:100%;
-  margin-top:20px;
-  padding:15px;
-  border:0;
-  border-radius:13px;
-  color:#15213a;
-  background:white;
-  font-weight:700;
-}
-
-.google-btn:hover {transform:translateY(-2px)}
+#error{color:#ff9292;font-size:12px}
 
 /* APP */
-
-#app {
-  display:flex;
-  height:100vh;
-  min-height:600px;
-  overflow:hidden;
+#app{display:flex;height:100dvh;overflow:hidden}
+.sidebar{
+ width:260px;flex-shrink:0;background:var(--sidebar);
+ border-right:1px solid var(--line);padding:19px 14px;
+ display:flex;flex-direction:column;z-index:10;
 }
-
-.sidebar {
-  width:260px;
-  flex-shrink:0;
-  background:#0c1427;
-  border-right:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-  padding:20px 15px;
-  transition:.3s;
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;
+ font-weight:900;letter-spacing:2px;padding:4px 8px 25px}
+.brand-icon{
+ width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+ background:linear-gradient(135deg,#347cff,#55d1ff);
+ box-shadow:0 0 22px #347cff55;font-size:21px
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  padding:5px 10px 25px;
-  font-size:22px;
-  font-weight:900;
-  letter-spacing:2px;
+.new-chat{
+ width:100%;padding:13px;border:1px solid #438dff66;border-radius:12px;
+ background:linear-gradient(110deg,#2455b9,#267bc0);color:white;font-weight:bold;
+ transition:.2s
 }
-
-.brand-icon {
-  width:37px;
-  height:37px;
-  border-radius:12px;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(135deg,#3478ff,#55c8ff);
-  box-shadow:0 0 20px #3478ff55;
+.new-chat:hover{filter:brightness(1.2);transform:translateY(-2px)}
+.label{font-size:10px;letter-spacing:1.5px;color:#71819e;font-weight:bold;padding:25px 10px 9px}
+.nav{
+ display:flex;align-items:center;gap:13px;width:100%;padding:12px;
+ border:0;border-radius:10px;background:transparent;color:#adbbd3;
+ text-align:left;margin:2px 0;transition:.2s
 }
-
-.new-chat {
-  width:100%;
-  padding:13px;
-  border:1px solid #3985ff77;
-  border-radius:12px;
-  color:white;
-  background:linear-gradient(110deg,#2455b9,#267bc0);
-  font-weight:700;
-  transition:.2s;
+.nav:hover,.nav.active{background:#1a2c4b;color:white}
+.nav span{width:22px;text-align:center;font-size:18px}
+.history{flex:1;overflow-y:auto}
+.history-item{
+ padding:11px;border-radius:9px;color:#aebbd2;font-size:13px;
+ cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
-
-.new-chat:hover {filter:brightness(1.2);transform:translateY(-2px)}
-
-.section-label {
-  color:#71819e;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  padding:26px 10px 10px;
+.history-item:hover,.history-item.selected{background:#192b49;color:white}
+.profile{
+ display:flex;align-items:center;gap:10px;padding:14px 5px 0;
+ border-top:1px solid var(--line)
 }
-
-.nav-item {
-  display:flex;
-  align-items:center;
-  gap:13px;
-  width:100%;
-  padding:12px;
-  margin:3px 0;
-  border:0;
-  border-radius:10px;
-  color:#aebbd2;
-  background:transparent;
-  text-align:left;
-  transition:.2s;
+.avatar{
+ width:37px;height:37px;border-radius:50%;display:grid;place-items:center;
+ background:linear-gradient(135deg,#347cff,#55d1ff);font-weight:bold
 }
-
-.nav-item:hover,.nav-item.active {
-  color:white;
-  background:#1a2a49;
-}
-
-.nav-icon {
-  width:22px;
-  text-align:center;
-  font-size:18px;
-}
-
-.history {
-  flex:1;
-  overflow:auto;
-}
-
-.history-item {
-  padding:11px;
-  color:#aebbd2;
-  font-size:13px;
-  border-radius:9px;
-  cursor:pointer;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.history-item:hover {background:#172641;color:white}
-
-.profile {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:14px 7px 0;
-  border-top:1px solid var(--border);
-}
-
-.avatar {
-  width:37px;
-  height:37px;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  background:linear-gradient(135deg,#3478ff,#52caff);
-  font-weight:800;
-}
-
-.profile-info {flex:1;min-width:0}
-.profile-info strong {font-size:13px}
-.profile-info small {display:block;color:var(--muted);margin-top:4px}
-
-.logout {
-  border:0;
-  background:transparent;
-  color:#9aaaca;
-  font-size:19px;
-}
+.profile-info{flex:1;min-width:0}
+.profile-info strong{font-size:13px}
+.profile-info small{display:block;color:var(--muted);margin-top:4px}
+.logout{border:0;background:none;color:#aebbd2;font-size:19px}
 
 /* MAIN */
-
-.main {
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  background:
-    radial-gradient(ellipse at 50% 0%,#152b4b55,transparent 55%),
-    var(--bg);
+.main{flex:1;min-width:0;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at 50% 0%,#19375a40,transparent 60%),var(--bg)}
+.topbar{
+ height:65px;flex-shrink:0;display:flex;align-items:center;
+ justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line)
+}
+.top-title{font-size:14px;font-weight:bold}
+.status{font-size:11px;color:#70d9a5}
+.menu-toggle{display:none;background:none;border:0;color:white;font-size:24px}
+.content{
+ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
+ align-items:center;padding:25px 18px
 }
 
-.topbar {
-  height:68px;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 25px;
-  border-bottom:1px solid var(--border);
+/* ROBOT */
+.welcome{width:100%;max-width:780px;text-align:center;margin:auto 0;padding:15px 0}
+.robot{
+ width:180px;height:180px;margin:0 auto 20px;position:relative;
+ animation:float 4s ease-in-out infinite;
+ filter:drop-shadow(0 0 24px #3b91ff66)
 }
-
-.top-title {font-weight:700}
-.status {font-size:12px;color:#6fdaa8}
-
-.content {
-  flex:1;
-  overflow:auto;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding:25px 18px;
+.robot svg{width:100%;height:100%;overflow:visible}
+.robot-ring{
+ position:absolute;inset:8px;border:1px solid #56baff44;
+ border-radius:50%;animation:rotate 12s linear infinite
 }
-
-.welcome {
-  width:100%;
-  max-width:780px;
-  text-align:center;
-  margin:auto 0;
-  padding:15px 0;
-  animation:appear .8s ease;
+.robot-ring:before,.robot-ring:after{
+ content:"";position:absolute;width:8px;height:8px;border-radius:50%;
+ background:#67d8ff;box-shadow:0 0 13px #67d8ff
 }
-
-.robot {
-  width:175px;
-  height:175px;
-  margin:0 auto 20px;
-  position:relative;
-  display:grid;
-  place-items:center;
-  animation:float 4s ease-in-out infinite;
-  filter:drop-shadow(0 0 25px #398dff55);
+.robot-ring:before{top:20px;left:15px}
+.robot-ring:after{bottom:15px;right:15px}
+.welcome h1{font-size:clamp(27px,5vw,42px);margin:8px 0}
+.gradient{
+ background:linear-gradient(90deg,#fff,#56c8ff,#8495ff);
+ color:transparent;background-clip:text
 }
-
-.robot svg {width:100%;height:100%}
-
-.robot-glow {
-  position:absolute;
-  inset:15px;
-  background:#3288ff22;
-  border-radius:50%;
-  filter:blur(20px);
-  z-index:-1;
+.welcome p{color:var(--muted);line-height:1.7}
+.suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.suggestion{
+ padding:12px 15px;border:1px solid var(--line);border-radius:12px;
+ color:#d1def4;background:#14213b;font-size:13px;transition:.2s
 }
+.suggestion:hover{border-color:var(--blue);transform:translateY(-2px)}
 
-.welcome h1 {
-  font-size:clamp(27px,5vw,42px);
-  margin:8px 0;
-  letter-spacing:-1px;
+/* CHAT */
+.messages{width:100%;max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:17px}
+.message{
+ max-width:85%;padding:14px 17px;border-radius:16px;
+ line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere
 }
-
-.gradient {
-  background:linear-gradient(90deg,#fff,#58bfff,#718cff);
-  color:transparent;
-  background-clip:text;
+.message.user{
+ align-self:flex-end;background:linear-gradient(120deg,#2459bc,#277bc1);
+ border-bottom-right-radius:4px
 }
-
-.welcome p {
-  color:var(--muted);
-  line-height:1.6;
-  margin:10px auto 25px;
+.message.assistant{
+ align-self:flex-start;background:#14213b;border:1px solid var(--line);
+ color:#d4def1;border-bottom-left-radius:4px
 }
-
-.suggestions {
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:10px;
+.composer-area{width:100%;padding:13px 20px 20px;display:flex;justify-content:center}
+.composer-wrap{width:100%;max-width:800px}
+.composer{
+ display:flex;align-items:center;gap:10px;padding:10px;
+ border:1px solid #314668;background:#111d33;border-radius:17px;
+ box-shadow:0 10px 35px #0003
 }
-
-.suggestion {
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:12px 15px;
-  background:#14213b;
-  color:#cbd9f4;
-  font-size:13px;
+.composer input{flex:1;min-width:0;padding:11px;border:0;outline:0;color:white;background:transparent}
+.composer input::placeholder{color:#7d8da9}
+.send{
+ width:43px;height:43px;border:0;border-radius:12px;color:white;
+ background:linear-gradient(135deg,#347cff,#35a9ed);font-size:19px
 }
+.send:disabled{opacity:.5;cursor:wait}
+.disclaimer{text-align:center;font-size:10px;color:#687994;margin-top:10px}
 
-.suggestion:hover {
-  border-color:#3985ff;
-  background:#1b3156;
+/* OTHER VIEWS */
+.view-title{font-size:25px;margin:10px 0}
+.info-panel{
+ width:100%;max-width:700px;background:var(--panel);
+ border:1px solid var(--line);padding:22px;border-radius:16px;
+ color:#cbd8ee;line-height:1.7
 }
+.empty-history{color:var(--muted);padding:20px 10px;font-size:12px}
 
-.messages {
-  width:100%;
-  max-width:800px;
-  margin:0 auto;
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes rotate{to{transform:rotate(360deg)}}
 
-.message {
-  max-width:85%;
-  padding:14px 17px;
-  border-radius:16px;
-  line-height:1.55;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-
-.message.user {
-  align-self:flex-end;
-  background:linear-gradient(120deg,#2459bc,#277bc1);
-  border-bottom-right-radius:4px;
-}
-
-.message.system {
-  align-self:flex-start;
-  background:#14213b;
-  border:1px solid var(--border);
-  color:#d4def1;
-  border-bottom-left-radius:4px;
-}
-
-.composer-area {
-  padding:15px 20px 22px;
-  width:100%;
-  display:flex;
-  justify-content:center;
-}
-
-.composer {
-  width:100%;
-  max-width:800px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:10px;
-  border:1px solid #314668;
-  background:#111d33;
-  border-radius:17px;
-  box-shadow:0 10px 35px #0003;
-}
-
-.composer input {
-  flex:1;
-  min-width:0;
-  padding:10px;
-  border:0;
-  outline:0;
-  color:white;
-  background:transparent;
-}
-
-.composer input::placeholder {color:#7d8da9}
-
-.send {
-  width:43px;
-  height:43px;
-  border:0;
-  border-radius:12px;
-  color:white;
-  font-size:19px;
-  background:linear-gradient(135deg,#3478ff,#35a9ed);
-}
-
-.send:hover {filter:brightness(1.2)}
-
-.disclaimer {
-  text-align:center;
-  font-size:11px;
-  color:#687994;
-  margin-top:10px;
-}
-
-/* ANIMATIONS */
-
-@keyframes float {
-  0%,100% {transform:translateY(0)}
-  50% {transform:translateY(-12px)}
-}
-
-@keyframes appear {
-  from {opacity:0;transform:translateY(12px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-/* MOBILE */
-
-.menu-toggle {
-  display:none;
-  border:0;
-  color:white;
-  background:transparent;
-  font-size:23px;
-}
-
-@media(max-width:720px) {
-  .sidebar {
-    position:fixed;
-    z-index:5;
-    top:0;
-    bottom:0;
-    left:-270px;
-    box-shadow:15px 0 40px #0008;
-  }
-
-  .sidebar.open {left:0}
-  .menu-toggle {display:block}
-  .topbar {padding:0 15px}
-  .content {padding:15px}
-  .robot {width:145px;height:145px}
-  .composer-area {padding:12px}
-  .message {max-width:94%}
+@media(max-width:720px){
+ .sidebar{position:fixed;top:0;bottom:0;left:-270px;transition:left .25s;
+  box-shadow:15px 0 40px #0008}
+ .sidebar.open{left:0}
+ .menu-toggle{display:block}
+ .topbar{padding:0 14px}
+ .content{padding:14px}
+ .robot{width:150px;height:150px}
+ .composer-area{padding:10px}
+ .message{max-width:94%}
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN -->
 <section id="login">
-  <div class="login-card">
-    <div class="logo">DAS AI</div>
-    <p>Tu espacio personal de inteligencia artificial.</p>
-    <p>Inicia sesión para entrar a tu asistente.</p>
-    <button class="google-btn" onclick="loginGoogle()">
-      🌐 Continuar con Google
-    </button>
-    <p id="loginError" style="color:#ff8585;font-size:12px"></p>
-  </div>
+ <div class="login-card">
+  <div class="logo">DAS AI</div>
+  <p>Tu espacio personal de inteligencia artificial.</p>
+  <p>Inicia sesión para continuar.</p>
+  <button class="google-btn" onclick="loginGoogle()">🌐 Continuar con Google</button>
+  <p id="error"></p>
+ </div>
 </section>
 
-<!-- APPLICATION -->
 <div id="app" class="hidden">
 
-  <aside class="sidebar" id="sidebar">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-icon">✦</div>DAS AI</div>
 
-    <div class="brand">
-      <div class="brand-icon">✦</div>
-      DAS AI
+  <button class="new-chat" onclick="newChat()">＋ Nueva conversación</button>
+
+  <div class="label">MENÚ PRINCIPAL</div>
+
+  <button class="nav active" data-view="home" onclick="showHome()">
+   <span>⌂</span> Inicio
+  </button>
+  <button class="nav" data-view="history" onclick="showHistory()">
+   <span>◷</span> Historial
+  </button>
+  <button class="nav" data-view="personal" onclick="showPersonal()">
+   <span>◎</span> Personalizar IA
+  </button>
+  <button class="nav" data-view="info" onclick="showInfo()">
+   <span>ⓘ</span> Información
+  </button>
+
+  <div class="label">CONVERSACIONES</div>
+  <div class="history" id="historyList">
+   <div class="empty-history">Cargando conversaciones...</div>
+  </div>
+
+  <div class="profile">
+   <div class="avatar" id="userAvatar">D</div>
+   <div class="profile-info">
+    <strong id="userName">Usuario</strong>
+    <small>Cuenta personal</small>
+   </div>
+   <button class="logout" onclick="logout()" title="Cerrar sesión">⇥</button>
+  </div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div class="top-title" id="topTitle">Inicio</div>
+   </div>
+   <div class="status">● Cuenta conectada</div>
+  </header>
+
+  <section class="content" id="content">
+
+   <div class="welcome" id="welcome">
+    <div class="robot">
+     <div class="robot-ring"></div>
+     <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+       <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#85e3ff"/>
+        <stop offset=".48" stop-color="#3985ff"/>
+        <stop offset="1" stop-color="#173574"/>
+       </linearGradient>
+       <linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2b4779"/>
+        <stop offset="1" stop-color="#101d3b"/>
+       </linearGradient>
+      </defs>
+      <path d="M100 22V38" stroke="#80dcff" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="100" cy="16" r="8" fill="#68d6ff"/>
+      <rect x="37" y="39" width="126" height="108" rx="35"
+       fill="url(#robotBody)" stroke="#9ae8ff" stroke-width="3"/>
+      <rect x="49" y="51" width="102" height="83" rx="26"
+       fill="url(#robotFace)" stroke="#6acbff" stroke-width="2"/>
+      <ellipse cx="79" cy="86" rx="9" ry="13" fill="#7ce2ff"/>
+      <ellipse cx="121" cy="86" rx="9" ry="13" fill="#7ce2ff"/>
+      <path d="M81 108Q100 123 119 108" fill="none"
+       stroke="#7ce2ff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M37 85H23M163 85H177" stroke="#83dfff"
+       stroke-width="7" stroke-linecap="round"/>
+      <rect x="69" y="145" width="62" height="25" rx="12"
+       fill="#2455a9" stroke="#70d8ff" stroke-width="2"/>
+      <circle cx="100" cy="157" r="5" fill="#85e8ff"/>
+      <path d="M83 170V180M117 170V180" stroke="#70caff"
+       stroke-width="7" stroke-linecap="round"/>
+     </svg>
     </div>
 
-    <button class="new-chat" onclick="newChat()">＋ Nueva conversación</button>
+    <h1>Hola, bienvenido a <span class="gradient">DAS AI</span></h1>
+    <p>Tu asistente personal está listo para acompañarte.<br>
+       ¿Qué te gustaría hacer hoy?</p>
 
-    <div class="section-label">MENÚ PRINCIPAL</div>
-
-    <button class="nav-item active" onclick="showHome()">
-      <span class="nav-icon">⌂</span> Inicio
-    </button>
-
-    <button class="nav-item" onclick="showHistory()">
-      <span class="nav-icon">◷</span> Historial
-    </button>
-
-    <button class="nav-item" onclick="showProfile()">
-      <span class="nav-icon">◎</span> Personalizar IA
-    </button>
-
-    <button class="nav-item" onclick="showHelp()">
-      <span class="nav-icon">ⓘ</span> Información
-    </button>
-
-    <div class="section-label">CONVERSACIONES</div>
-
-    <div class="history" id="historyList">
-      <div style="padding:10px;color:#71819e;font-size:12px">
-        Tus conversaciones aparecerán aquí.
-      </div>
+    <div class="suggestions">
+     <button class="suggestion" onclick="suggest('Ayúdame con mis estudios')">📚 Ayúdame a estudiar</button>
+     <button class="suggestion" onclick="suggest('Quiero aprender algo nuevo')">💡 Aprender algo</button>
+     <button class="suggestion" onclick="suggest('Ayúdame a crear un proyecto')">🚀 Crear un proyecto</button>
     </div>
+   </div>
 
-    <div class="profile">
-      <div class="avatar" id="userAvatar">D</div>
-      <div class="profile-info">
-        <strong id="userName">Usuario</strong>
-        <small>Cuenta personal</small>
-      </div>
-      <button class="logout" onclick="logout()" title="Cerrar sesión">⇥</button>
+   <div class="messages hidden" id="messages"></div>
+   <div class="hidden" id="otherView"></div>
+  </section>
+
+  <footer class="composer-area">
+   <div class="composer-wrap">
+    <div class="composer">
+     <input id="messageInput" placeholder="Escribe un mensaje a DAS AI..."
+      autocomplete="off">
+     <button class="send" id="sendButton" onclick="sendMessage()">➤</button>
     </div>
-
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
-        <div class="top-title" id="topTitle">Inicio</div>
-      </div>
-      <div class="status">● Sistema conectado</div>
-    </header>
-
-    <section class="content" id="content">
-
-      <div class="welcome" id="welcome">
-
-        <div class="robot">
-          <div class="robot-glow"></div>
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#76d8ff"/>
-                <stop offset=".5" stop-color="#347bff"/>
-                <stop offset="1" stop-color="#172e6b"/>
-              </linearGradient>
-              <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#263f70"/>
-                <stop offset="1" stop-color="#101c38"/>
-              </linearGradient>
-            </defs>
-
-            <path d="M100 20V36" stroke="#7ad9ff" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="100" cy="15" r="8" fill="#57caff"/>
-
-            <rect x="39" y="40" width="122" height="105" rx="35"
-              fill="url(#body)" stroke="#91e3ff" stroke-width="3"/>
-
-            <rect x="50" y="52" width="100" height="78" rx="25"
-              fill="url(#face)" stroke="#6abaff" stroke-width="2"/>
-
-            <ellipse cx="78" cy="85" rx="9" ry="13" fill="#75dcff"/>
-            <ellipse cx="122" cy="85" rx="9" ry="13" fill="#75dcff"/>
-
-            <path d="M82 108Q100 121 118 108"
-              fill="none" stroke="#75dcff" stroke-width="4"
-              stroke-linecap="round"/>
-
-            <path d="M39 85H25M161 85H175"
-              stroke="#76d8ff" stroke-width="7" stroke-linecap="round"/>
-
-            <rect x="70" y="143" width="60" height="25" rx="12"
-              fill="#2854a8" stroke="#6acfff" stroke-width="2"/>
-
-            <path d="M83 168V178M117 168V178"
-              stroke="#70caff" stroke-width="7" stroke-linecap="round"/>
-
-            <circle cx="100" cy="155" r="5" fill="#76e4ff"/>
-          </svg>
-        </div>
-
-        <h1>Hola, bienvenido a <span class="gradient">DAS AI</span></h1>
-
-        <p>
-          Tu asistente personal está listo para acompañarte.<br>
-          ¿Qué te gustaría hacer hoy?
-        </p>
-
-        <div class="suggestions">
-          <button class="suggestion" onclick="suggest('Ayúdame con mis estudios')">📚 Ayúdame a estudiar</button>
-          <button class="suggestion" onclick="suggest('Quiero aprender algo nuevo')">💡 Aprender algo</button>
-          <button class="suggestion" onclick="suggest('Ayúdame a crear un proyecto')">🚀 Crear un proyecto</button>
-        </div>
-
-      </div>
-
-      <div class="messages hidden" id="messages"></div>
-
-    </section>
-
-    <footer class="composer-area">
-      <div style="width:100%;max-width:800px">
-        <div class="composer">
-          <input id="messageInput" type="text"
-            placeholder="Escribe un mensaje a DAS AI..."
-            onkeydown="if(event.key==='Enter') sendMessage()">
-          <button class="send" onclick="sendMessage()">➤</button>
-        </div>
-        <div class="disclaimer">
-          DAS AI · Tu espacio personal
-        </div>
-      </div>
-    </footer>
-
-  </main>
+    <div class="disclaimer">DAS AI · Tu espacio personal</div>
+   </div>
+  </footer>
+ </main>
 </div>
 
 <script>
-// FIREBASE
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
-  authDomain: "das-ai-d1482.firebaseapp.com",
-  projectId: "das-ai-d1482",
-  storageBucket: "das-ai-d1482.firebasestorage.app",
-  messagingSenderId: "692235084296",
-  appId: "1:692235084296:web:a1c806265fe483003927bd",
-  measurementId: "G-3ETDD1KZ20"
+ apiKey:"AIzaSyA19a8ZQmRgEONx2gb7yG3j0ONS_6_8dGw",
+ authDomain:"das-ai-d1482.firebaseapp.com",
+ projectId:"das-ai-d1482",
+ storageBucket:"das-ai-d1482.firebasestorage.app",
+ messagingSenderId:"692235084296",
+ appId:"1:692235084296:web:a1c806265fe483003927bd",
+ measurementId:"G-3ETDD1KZ20"
 };
 
 firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const provider=new firebase.auth.GoogleAuthProvider();
 
-const auth = firebase.auth();
-const db = firebase.firestore();
-const provider = new firebase.auth.GoogleAuthProvider();
+let user=null;
+let chatId=null;
+let chatListener=null;
+let messageListener=null;
+let sending=false;
 
-let currentUser = null;
-let currentChatId = null;
-let chatsUnsubscribe = null;
-let messagesUnsubscribe = null;
+const $=id=>document.getElementById(id);
+const userRef=()=>db.collection("users").doc(user.uid);
+const chatsRef=()=>userRef().collection("chats");
+const messagesRef=()=>chatsRef().doc(chatId).collection("messages");
 
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+.catch(console.error);
 
-function loginGoogle() {
-  document.getElementById("loginError").textContent = "";
-  auth.signInWithPopup(provider).catch(error => {
-    document.getElementById("loginError").textContent =
-      "No se pudo iniciar sesión: " + error.message;
-  });
+function loginGoogle(){
+ $("error").textContent="";
+ auth.signInWithPopup(provider).catch(e=>{
+  $("error").textContent=authError(e);
+ });
 }
 
-function logout() {
-  auth.signOut();
+function authError(e){
+ const errors={
+  "auth/popup-blocked":"El navegador bloqueó la ventana de Google.",
+  "auth/popup-closed-by-user":"Se cerró la ventana antes de terminar.",
+  "auth/unauthorized-domain":"Este dominio no está autorizado en Firebase.",
+  "auth/network-request-failed":"Comprueba tu conexión a internet."
+ };
+ return errors[e.code]||"No se pudo iniciar sesión: "+e.message;
 }
 
-auth.onAuthStateChanged(async user => {
-  currentUser = user;
+function logout(){
+ auth.signOut().catch(console.error);
+}
 
-  if (user) {
-    document.getElementById("login").classList.add("hidden");
-    document.getElementById("app").classList.remove("hidden");
+auth.onAuthStateChanged(async current=>{
+ user=current;
 
-    document.getElementById("userName").textContent =
-      user.displayName || "Usuario";
+ if(!current){
+  cleanup();
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  return;
+ }
 
-    document.getElementById("userAvatar").textContent =
-      (user.displayName || "U").charAt(0).toUpperCase();
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
 
-    await db.collection("users").doc(user.uid).set({
-      name: user.displayName || "Usuario",
-      email: user.email || "",
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, {merge:true});
+ $("userName").textContent=current.displayName||"Usuario";
+ $("userAvatar").textContent=(current.displayName||"U").charAt(0).toUpperCase();
 
-    listenChats();
-    newChat();
+ try{
+  await userRef().set({
+   name:current.displayName||"Usuario",
+   email:current.email||"",
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
 
-  } else {
-    if (chatsUnsubscribe) chatsUnsubscribe();
-    if (messagesUnsubscribe) messagesUnsubscribe();
-
-    document.getElementById("app").classList.add("hidden");
-    document.getElementById("login").classList.remove("hidden");
-  }
+  listenChats();
+  newChat();
+ }catch(e){
+  console.error(e);
+  alert("No se pudo conectar con la base de datos. Revisa las reglas de Firestore.");
+ }
 });
 
-// CONVERSACIONES
-
-function listenChats() {
-  if (chatsUnsubscribe) chatsUnsubscribe();
-
-  chatsUnsubscribe = db.collection("users")
-    .doc(currentUser.uid)
-    .collection("chats")
-    .orderBy("updatedAt","desc")
-    .onSnapshot(snapshot => {
-      const list = document.getElementById("historyList");
-      list.innerHTML = "";
-
-      if (snapshot.empty) {
-        list.innerHTML = '<div style="padding:10px;color:#71819e;font-size:12px">Aún no hay conversaciones.</div>';
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        const item = document.createElement("div");
-        item.className = "history-item";
-        item.textContent = "◦ " + (data.title || "Nueva conversación");
-        item.onclick = () => openChat(doc.id);
-        list.appendChild(item);
-      });
-    }, error => {
-      console.error("Error al cargar historial:", error);
-    });
+function cleanup(){
+ if(chatListener)chatListener();
+ if(messageListener)messageListener();
+ chatListener=null;
+ messageListener=null;
 }
 
-function newChat() {
-  if (messagesUnsubscribe) messagesUnsubscribe();
+function listenChats(){
+ if(chatListener)chatListener();
 
-  currentChatId = null;
+ chatListener=chatsRef().orderBy("updatedAt","desc").onSnapshot(snapshot=>{
+  const list=$("historyList");
+  list.replaceChildren();
 
-  document.getElementById("messages").innerHTML = "";
-  document.getElementById("messages").classList.add("hidden");
-  document.getElementById("welcome").classList.remove("hidden");
-  document.getElementById("topTitle").textContent = "Inicio";
-  document.getElementById("messageInput").value = "";
-
-  closeMenu();
-}
-
-async function openChat(chatId) {
-  currentChatId = chatId;
-
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("messages").classList.remove("hidden");
-  document.getElementById("messages").innerHTML = "";
-  document.getElementById("topTitle").textContent = "Conversación";
-
-  if (messagesUnsubscribe) messagesUnsubscribe();
-
-  messagesUnsubscribe = db.collection("users")
-    .doc(currentUser.uid)
-    .collection("chats")
-    .doc(chatId)
-    .collection("messages")
-    .orderBy("createdAt","asc")
-    .onSnapshot(snapshot => {
-      const box = document.getElementById("messages");
-      box.innerHTML = "";
-
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        addMessage(data.text, data.role, false);
-      });
-
-      box.scrollTop = box.scrollHeight;
-    });
-
-  closeMenu();
-}
-
-async function sendMessage() {
-  if (!currentUser) return;
-
-  const input = document.getElementById("messageInput");
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  input.value = "";
-
-  if (!currentChatId) {
-    const chat = await db.collection("users")
-      .doc(currentUser.uid)
-      .collection("chats")
-      .add({
-        title: text.slice(0,40),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-
-    currentChatId = chat.id;
-
-    document.getElementById("welcome").classList.add("hidden");
-    document.getElementById("messages").classList.remove("hidden");
-
-    if (messagesUnsubscribe) messagesUnsubscribe();
-
-    messagesUnsubscribe = db.collection("users")
-      .doc(currentUser.uid)
-      .collection("chats")
-      .doc(currentChatId)
-      .collection("messages")
-      .orderBy("createdAt","asc")
-      .onSnapshot(snapshot => {
-        const box = document.getElementById("messages");
-        box.innerHTML = "";
-
-        snapshot.forEach(doc => {
-          const data = doc.data();
-          addMessage(data.text, data.role, false);
-        });
-
-        box.scrollTop = box.scrollHeight;
-      });
+  if(snapshot.empty){
+   const empty=document.createElement("div");
+   empty.className="empty-history";
+   empty.textContent="Aún no hay conversaciones.";
+   list.appendChild(empty);
+   return;
   }
 
-  const chatRef = db.collection("users")
-    .doc(currentUser.uid)
-    .collection("chats")
-    .doc(currentChatId);
+  snapshot.forEach(doc=>{
+   const item=document.createElement("div");
+   item.className="history-item"+(doc.id===chatId?" selected":"");
+   item.textContent="◦ "+(doc.data().title||"Nueva conversación");
+   item.onclick=()=>openChat(doc.id);
+   list.appendChild(item);
+  });
+ },e=>console.error("Historial:",e));
+}
 
-  await chatRef.collection("messages").add({
-    text:text,
-    role:"user",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+function setView(title,view){
+ $("topTitle").textContent=title;
+ $("welcome").classList.toggle("hidden",view!=="home");
+ $("messages").classList.toggle("hidden",view!=="chat");
+ $("otherView").classList.toggle("hidden",view!=="other");
+
+ document.querySelectorAll(".nav").forEach(button=>{
+  button.classList.toggle("active",button.dataset.view===view);
+ });
+}
+
+function newChat(){
+ if(messageListener)messageListener();
+ messageListener=null;
+ chatId=null;
+ $("messages").replaceChildren();
+ $("messageInput").value="";
+ setView("Inicio","home");
+ closeMenu();
+ renderHistorySelection();
+}
+
+function renderHistorySelection(){
+ document.querySelectorAll(".history-item").forEach(item=>{
+  item.classList.remove("selected");
+ });
+}
+
+function openChat(id){
+ chatId=id;
+ $("messages").replaceChildren();
+ setView("Conversación","chat");
+
+ if(messageListener)messageListener();
+
+ messageListener=messagesRef().orderBy("createdAt","asc").onSnapshot(snapshot=>{
+  const box=$("messages");
+  box.replaceChildren();
+
+  snapshot.forEach(doc=>{
+   const data=doc.data();
+   addMessage(data.text,data.role,false);
   });
 
-  await chatRef.update({
+  box.scrollTop=box.scrollHeight;
+  renderHistorySelection();
+ },e=>console.error("Mensajes:",e));
+
+ closeMenu();
+}
+
+async function sendMessage(){
+ if(!user||sending)return;
+
+ const input=$("messageInput");
+ const text=input.value.trim();
+ if(!text)return;
+
+ sending=true;
+ $("sendButton").disabled=true;
+ input.value="";
+
+ try{
+  if(!chatId){
+   const doc=await chatsRef().add({
+    title:text.slice(0,45),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   chatId=doc.id;
+   setView("Conversación","chat");
+   openChat(chatId);
+  }
+
+  await messagesRef().add({
+   text,
+   role:"user",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
 
-  document.getElementById("topTitle").textContent = text.slice(0,30);
+  await chatsRef().doc(chatId).update({
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
 
-  addMessage(
-    "Tu mensaje se guardó correctamente. La conexión con la inteligencia artificial todavía está pendiente.",
-    "system"
-  );
+  await messagesRef().add({
+   text:"Tu mensaje quedó guardado. La conexión con el modelo de inteligencia artificial todavía está pendiente.",
+   role:"assistant",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+ }catch(e){
+  console.error(e);
+  alert("No se pudo guardar el mensaje. Comprueba tu conexión e inténtalo de nuevo.");
+  input.value=text;
+ }finally{
+  sending=false;
+  $("sendButton").disabled=false;
+  input.focus();
+ }
 }
 
-function addMessage(text, role, scroll=true) {
-  const box = document.getElementById("messages");
-  const div = document.createElement("div");
-
-  div.className = "message " + (role === "user" ? "user" : "system");
-  div.textContent = text;
-
-  box.appendChild(div);
-
-  if (scroll) box.scrollTop = box.scrollHeight;
+function addMessage(text,role,scroll=true){
+ const div=document.createElement("div");
+ div.className="message "+(role==="user"?"user":"assistant");
+ div.textContent=text;
+ $("messages").appendChild(div);
+ if(scroll)$("messages").scrollTop=$("messages").scrollHeight;
 }
 
-function suggest(text) {
-  document.getElementById("messageInput").value = text;
-  document.getElementById("messageInput").focus();
+function suggest(text){
+ $("messageInput").value=text;
+ $("messageInput").focus();
 }
 
-function showHome() {
-  newChat();
+function showHome(){
+ newChat();
 }
 
-function showHistory() {
-  document.getElementById("topTitle").textContent = "Historial";
-  closeMenu();
+function showHistory(){
+ setView("Historial","other");
+ $("otherView").innerHTML="";
+ const title=document.createElement("h2");
+ title.className="view-title";
+ title.textContent="Tus conversaciones";
+ const info=document.createElement("div");
+ info.className="info-panel";
+ info.textContent="Selecciona una conversación en el menú lateral para continuar donde la dejaste.";
+ $("otherView").append(title,info);
+ closeMenu();
 }
 
-function showProfile() {
-  document.getElementById("topTitle").textContent = "Personalizar IA";
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("messages").classList.remove("hidden");
-  document.getElementById("messages").innerHTML = "";
-
-  addMessage(
-    "La personalización del nombre, la personalidad y la apariencia del asistente se habilitará en una próxima actualización.",
-    "system"
-  );
-
-  closeMenu();
+function showPersonal(){
+ setView("Personalizar IA","other");
+ $("otherView").innerHTML="";
+ const title=document.createElement("h2");
+ title.className="view-title";
+ title.textContent="Personaliza tu asistente";
+ const panel=document.createElement("div");
+ panel.className="info-panel";
+ panel.textContent="La personalización del nombre, la personalidad y la apariencia estará disponible en una próxima actualización.";
+ $("otherView").append(title,panel);
+ closeMenu();
 }
 
-function showHelp() {
-  document.getElementById("topTitle").textContent = "Información";
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("messages").classList.remove("hidden");
-  document.getElementById("messages").innerHTML = "";
+function showInfo(){
+ setView("Información","other");
+ $("otherView").innerHTML="";
+ const title=document.createElement("h2");
+ title.className="view-title";
+ title.textContent="Acerca de DAS AI";
+ const panel=document.createElement("div");
+ panel.className="info-panel";
+ panel.textContent="DAS AI es tu espacio personal. Tus conversaciones se guardan en tu cuenta de Firebase. La conexión con el modelo de inteligencia artificial aún está pendiente.";
+ $("otherView").append(title,panel);
+ closeMenu();
+}
 
-  addMessage(
-    "DAS AI es tu espacio personal.
+function toggleMenu(){
+ $("sidebar").classList.toggle("open");
+}
+
+function closeMenu(){
+ $("sidebar").classList.remove("open");
+}
+
+$("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
+</script>
+</body>
+</html>
